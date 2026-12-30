@@ -95,9 +95,9 @@ body {
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 650; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 6.1vw, 4.75rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; font-stretch: 100%; }
-h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.012em; font-stretch: 98%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 575; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6.1vw, 4.75rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.02em; font-stretch: 96%; }
+h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.012em; font-stretch: 96%; }
 h3 { font-size: 1.3125rem; line-height: 1.25; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
