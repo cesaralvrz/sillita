@@ -34,8 +34,6 @@ chmod +x "$MACOS_DIR/$APP_NAME"
 
 if [[ -d "$RESOURCE_BUNDLE" ]]; then
   cp -R "$RESOURCE_BUNDLE" "$RESOURCES_DIR/"
-  # SwiftPM Bundle.module looks at Bundle.main.bundleURL for Sillita_SillitaApp.bundle as well as Resources/
-  cp -R "$RESOURCE_BUNDLE" "$APP_BUNDLE/"
 fi
 
 if [[ -f "$ROOT_DIR/Sources/SillitaApp/Resources/AppIcon.icns" ]]; then
