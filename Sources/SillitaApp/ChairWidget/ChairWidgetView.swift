@@ -1,7 +1,7 @@
 import SillitaCore
 import SwiftUI
 
-/// Chair image that fills the space it is given. Pixel art keeps its hard edges.
+/// Chair image that fills the space it is given with crisp Retina scaling.
 struct ChairImage: View {
     let stage: ChairStage
     let skin: ChairSkin
@@ -9,7 +9,7 @@ struct ChairImage: View {
     var body: some View {
         Image(nsImage: AssetLoader.chair(stage, skin: skin))
             .resizable()
-            .interpolation(skin == .pixel ? .none : .high)
+            .interpolation(.high)
             .scaledToFit()
     }
 }
