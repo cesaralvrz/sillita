@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillita: a chair for your desktop files</title>
+<meta name="description" content="Sillita is a free, open-source macOS app that puts a chair on your desktop. Pile files on it, then tidy them into folders in one click.">
+<meta property="og:title" content="Sillita">
+<meta property="og:description" content="The spot for everything you don't know where to put yet. Free and open source for macOS 14+.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FAF3E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1B18" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Apply a saved theme before first paint. Without one, CSS follows the system.
+  try {
+    const saved = localStorage.getItem("sillita-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+</script>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+<script>
+  // Browsers block module scripts on file://, so opening this page from disk loads app.js as a classic script.
+  if (location.protocol === "file:") {
+    const script = document.createElement("script");
+    script.src = "app.js";
+    script.defer = script.async = false;
+    addEventListener("DOMContentLoaded", () => document.body.append(script));
+  }
+</script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" width="0" height="0">
+  <symbol id="i-file" viewBox="0 0 48 56"><path class="paper" d="M8 2h22l12 12v36a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path class="fold" d="M30 2l12 12H33a3 3 0 0 1-3-3z"/><path class="lines" d="M12 22h20M12 29h14"/></symbol>
+  <symbol id="i-image" viewBox="0 0 48 56"><rect class="paper" x="2" y="10" width="44" height="36" rx="4"/><rect class="tint" x="5" y="13" width="38" height="30" rx="2"/><circle class="shine" cx="15" cy="22" r="4"/><path class="shine" d="M5 41l12-11 8 7 7-9 11 11v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 48 56"><rect class="tint" x="2" y="10" width="44" height="36" rx="5"/><path class="shine" d="M19 20.5v15a1.5 1.5 0 0 0 2.3 1.3l12-7.5a1.5 1.5 0 0 0 0-2.6l-12-7.5a1.5 1.5 0 0 0-2.3 1.3z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 48 56"><path class="folder-back" d="M2 16a4 4 0 0 1 4-4h11l5 5h20a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path class="folder-front" d="M2 24a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3v19a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></symbol>
+  <symbol id="i-chair" viewBox="0 0 16 16"><path d="M4.2 1.5h7.6a1 1 0 0 1 1 1V5a1 1 0 0 1-1 1h-.5v2.6h.9a.9.9 0 0 1 .9.9v.8a.6.6 0 0 1-.6.6h-.3l.4 3.6h-1.4l-.5-3.6H5.3l-.5 3.6H3.4l.4-3.6h-.3a.6.6 0 0 1-.6-.6v-.8a.9.9 0 0 1 .9-.9h.9V6h-.5a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1zM6 6v2.6h1.2V6zm2.8 0v2.6H10V6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></symbol>
+  <symbol id="i-claude" viewBox="0 0 100 100"><path d="M54.2 40.0L51.9 2.0Q50.0 0.5 48.1 2.0L45.8 40.0ZM58.0 43.1L71.4 16.1Q70.8 14.1 68.6 14.6L52.0 39.6ZM60.8 48.7L92.5 27.7Q92.9 25.2 90.6 24.3L56.5 41.3ZM60.0 53.5L90.0 51.6Q91.5 50.0 90.0 48.4L60.0 46.5ZM56.5 58.7L90.6 75.7Q92.9 74.8 92.5 72.3L60.8 51.3ZM52.0 60.4L68.6 85.4Q70.8 85.9 71.4 83.9L58.0 56.9ZM45.8 60.0L48.1 98.0Q50.0 99.5 51.9 98.0L54.2 60.0ZM42.0 56.9L28.6 83.9Q29.3 85.9 31.4 85.4L48.0 60.4ZM39.2 51.3L7.5 72.3Q7.1 74.8 9.4 75.7L43.5 58.7ZM40.0 46.5L10.0 48.4Q8.5 50.0 10.0 51.6L40.0 53.5ZM43.5 41.3L9.4 24.3Q7.1 25.2 7.5 27.7L39.2 48.7ZM48.0 39.6L31.4 14.6Q29.2 14.1 28.6 16.1L42.0 43.1Z"/><circle cx="50" cy="50" r="12"/></symbol>
+</svg>
+
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top" aria-label="Sillita">
+      <img src="assets/app-icon.png" width="34" height="34" alt="">
+      <span>Sillita</span>
+    </a>
+    <nav class="nav-links" aria-label="Main" data-i18n-aria="nav.label">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#skins" data-i18n="nav.skins">Skins</a>
+      <a href="#claude">Claude</a>
+      <a href="https://github.com/cesaralvrz/sillita">GitHub</a>
+    </nav>
+    <div class="nav-tools">
+      <div class="segmented small" role="group" aria-label="Language" data-i18n-aria="nav.language">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false" aria-label="Español">ES</button>
+      </div>
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch to dark mode">
+        <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <a class="button primary compact" href="https://github.com/cesaralvrz/sillita/releases/latest" data-i18n="nav.download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero wrap" id="top">
+    <div class="hero-copy">
+      <div>
+        <p class="pill" data-i18n="hero.eyebrow">Free &amp; Open Source · macOS 14+</p>
+        <h1 data-i18n="hero.title">The spot for everything you don't know where to put yet.</h1>
+      </div>
+      <div class="hero-side">
+        <p class="lede" data-i18n="hero.lede">You know the chair in your bedroom where clothes pile up until you deal with them. Sillita puts one on your Mac's desktop, for screenshots, downloads and drafts.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/cesaralvrz/sillita/releases/latest" data-i18n="hero.download">Download for macOS (.dmg)</a>
+          <a class="button secondary" href="https://github.com/cesaralvrz/sillita" data-i18n="hero.github">View on GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop" id="demo" role="group" aria-label="Interactive desktop demo" data-i18n-aria="demo.label">
+      <div class="menubar" aria-hidden="true">
+        <b>Sillita</b>
+        <span class="menubar-right">
+          <span class="menubar-chair"><svg><use href="#i-chair"/></svg><span id="menubar-count"></span></span>
+          <span id="clock"></span>
+        </span>
+      </div>
+
+      <div class="room" id="room">
+        <ul class="icons" id="icons" aria-label="Files on the desktop" data-i18n-aria="demo.files"></ul>
+        <div class="seat" id="seat">
+          <p class="bubble" id="bubble">Toss a file on me</p>
+          <div class="chair" id="chair" data-stage="empty">
+            <img data-stage="empty" src="assets/chairs/wood-empty.webp" width="1024" height="1024" alt="">
+            <img data-stage="light" src="assets/chairs/wood-light.webp" width="1024" height="1024" alt="">
+            <img data-stage="medium" src="assets/chairs/wood-medium.webp" width="1024" height="1024" alt="">
+            <img data-stage="overflow" src="assets/chairs/wood-overflow.webp" width="1024" height="1024" alt="">
+            <span class="badge" id="badge" hidden>0</span>
+          </div>
+        </div>
+        <div class="toast" id="toast" hidden>
+          <span id="toast-text"></span>
+          <button type="button" id="undo" data-i18n="demo.undo">Undo</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="readout" aria-live="polite">
+          <strong id="headline">Your chair is empty</strong>
+          <span id="status">Your desktop is clean</span>
+        </div>
+        <ol class="meter" id="meter" aria-hidden="true">
+          <li data-stage="empty">0</li>
+          <li data-stage="light">1–5</li>
+          <li data-stage="medium">6–19</li>
+          <li data-stage="overflow">20+</li>
+        </ol>
+        <div class="segmented" role="group" aria-label="Chair skin" data-i18n-aria="demo.skin">
+          <button type="button" data-skin="wood" aria-pressed="true" data-i18n="skin.wood">Wood</button>
+          <button type="button" data-skin="pixel" aria-pressed="false">Pixel</button>
+          <button type="button" data-skin="clay" aria-pressed="false" data-i18n="skin.clay">Clay</button>
+        </div>
+        <div class="control-buttons">
+          <button type="button" class="button secondary" id="drop" data-i18n="demo.drop">Drop 5 files</button>
+          <button type="button" class="button primary" id="collect" data-i18n="demo.collect">Collect Desktop</button>
+          <button type="button" class="button secondary" id="tidy" data-i18n="demo.tidy" disabled>Tidy up ✨</button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-note"><span data-i18n="demo.note">Click or drag a file, or toss in five more. This demo runs in your browser and touches nothing on your Mac.</span> <button type="button" class="link" id="reset" data-i18n="demo.reset">Mess it up again</button></p>
+  </section>
+
+  <section class="wrap section" id="how">
+    <h2 data-i18n="how.title">Pile now, sort later</h2>
+    <ol class="steps">
+      <li class="step">
+        <h3><span class="step-number">1</span> <span data-i18n="how.drop.title">Drop or auto-capture</span></h3>
+        <dl class="modes">
+          <div>
+            <dt data-i18n="how.manual">Manual</dt>
+            <dd data-i18n="how.manual.text">Drag files from Finder, the Desktop or your browser onto the chair.</dd>
+          </div>
+          <div>
+            <dt data-i18n="how.auto">Automatic</dt>
+            <dd data-i18n="how.auto.text">Anything new on your Desktop moves to the chair by itself, once it has finished saving.</dd>
+          </div>
+        </dl>
+      </li>
+      <li class="step">
+        <h3><span class="step-number">2</span> <span data-i18n="how.pile.title">Pile it up</span></h3>
+        <ul class="stages">
+          <li><img src="assets/chairs/wood-empty.webp" width="1024" height="1024" loading="lazy" alt="Empty wooden chair" data-i18n-alt="alt.empty"><b>0</b></li>
+          <li><img src="assets/chairs/wood-light.webp" width="1024" height="1024" loading="lazy" alt="Chair with one folded hoodie" data-i18n-alt="alt.light"><b>1–5</b></li>
+          <li><img src="assets/chairs/wood-medium.webp" width="1024" height="1024" loading="lazy" alt="Chair with a hoodie, a beanie and a blanket" data-i18n-alt="alt.medium"><b>6–19</b></li>
+          <li><img src="assets/chairs/wood-overflow.webp" width="1024" height="1024" loading="lazy" alt="Chair buried under a tall stack of clothes" data-i18n-alt="alt.overflow"><b>20+</b></li>
+        </ul>
+        <p data-i18n="how.pile.text">The pile grows with your file count, so one glance tells you when it's time.</p>
+      </li>
+      <li class="step">
+        <h3><span class="step-number">3</span> <span data-i18n="how.tidy.title">Tidy up ✨</span></h3>
+        <ul class="plan">
+          <li><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="cat.screenshots">Screenshots</span><b>9</b></li>
+          <li><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="cat.documents">Documents</span><b>6</b></li>
+          <li><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="cat.videos">Videos</span><b>2</b></li>
+        </ul>
+        <p data-i18n="how.tidy.text">One click sorts everything into folders, offline, with Undo. For trickier sorting, you can ask Claude.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="skins-section" id="skins">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="skins.title">Pick your chair</h2>
+        <p data-i18n="skins.text">Switch any time in Settings. Click a chair to pile it up or clear it.</p>
+      </div>
+      <ul class="skins" id="skins-list">
+        <li>
+          <button type="button" class="skin-chair" data-skin="wood" aria-pressed="false" aria-label="Wood: pile up" >
+            <img class="when-empty" src="assets/chairs/wood-empty.webp" width="1024" height="1024" loading="lazy" alt="">
+            <img class="when-full" src="assets/chairs/wood-overflow.webp" width="1024" height="1024" loading="lazy" alt="">
+          </button>
+          <h3 data-i18n="skin.wood">Wood</h3>
+          <p data-i18n="skin.wood.text">Honeyed grain and soft knits. The one it ships with.</p>
+        </li>
+        <li>
+          <button type="button" class="skin-chair" data-skin="pixel" aria-pressed="true" aria-label="Pixel: clear">
+            <img class="when-empty" src="assets/chairs/pixel-empty.webp" width="1024" height="1024" loading="lazy" alt="">
+            <img class="when-full" src="assets/chairs/pixel-overflow.webp" width="1024" height="1024" loading="lazy" alt="">
+          </button>
+          <h3>Pixel</h3>
+          <p data-i18n="skin.pixel.text">Chunky outlines and a woven seat, straight out of a 16-bit bedroom.</p>
+        </li>
+        <li>
+          <button type="button" class="skin-chair" data-skin="clay" aria-pressed="false" aria-label="Clay: pile up">
+            <img class="when-empty" src="assets/chairs/clay-empty.webp" width="1024" height="1024" loading="lazy" alt="">
+            <img class="when-full" src="assets/chairs/clay-overflow.webp" width="1024" height="1024" loading="lazy" alt="">
+          </button>
+          <h3 data-i18n="skin.clay">Clay</h3>
+          <p data-i18n="skin.clay.text">Round, squishy and a little lopsided, like it was pressed by hand.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section" id="claude">
+    <h2 data-i18n="ai.title">Works offline. Claude is optional.</h2>
+    <div class="split">
+      <div class="split-local">
+        <h3 data-i18n="ai.local.title">On your Mac, by default</h3>
+        <p data-i18n="ai.local.text">Sillita sorts by file type with rules that run locally. You can rename folders, uncheck items and preview the result before anything moves.</p>
+        <ul class="ticks">
+          <li data-i18n="ai.local.key">No API key</li>
+          <li data-i18n="ai.local.account">No account</li>
+          <li data-i18n="ai.local.telemetry">No telemetry</li>
+        </ul>
+      </div>
+      <div class="split-claude">
+        <h3><svg class="claude-mark" aria-hidden="true"><use href="#i-claude"/></svg><span data-i18n="ai.claude.title">With Claude, if you want it</span></h3>
+        <blockquote data-i18n="ai.claude.quote">“Group these by client, and keep my personal stuff separate.”</blockquote>
+        <p data-i18n="ai.claude.text">Connect the Claude CLI you already use, or an Anthropic API key, which is stored in your macOS Keychain. Claude gets names and metadata only. File contents never leave your Mac.</p>
+        <figure>
+          <figcaption data-i18n="ai.claude.caption">What Claude sees for one file</figcaption>
+          <pre tabindex="0"><code>{
+  "index": "2",
+  "name": "brief-v2.pdf",
+  "extension": "pdf",
+  "category": "<span data-i18n="cat.documents">Documents</span>",
+  "size": "2.4 MB",
+  "modified": "2026-11-03",
+  "isDirectory": false
+}</code></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="details">
+    <h2 data-i18n="details.title">At home on macOS</h2>
+    <ul class="details">
+      <li class="detail-key">
+        <kbd data-i18n="details.space">Space</kbd>
+        <div><h3>Quick Look</h3><p data-i18n="details.quicklook">Press Space to preview any file on the chair, as you would in Finder.</p></div>
+      </li>
+      <li><h3 data-i18n="details.bulk.title">Bulk select</h3><p data-i18n="details.bulk">Select everything visible, then preview it, reveal it in Finder, send it back to the Desktop or move it to the Trash.</p></li>
+      <li><h3 data-i18n="details.move.title">Put it anywhere</h3><p data-i18n="details.move">Drag the chair across any monitor. It remembers its spot, its size and whether it stays on top.</p></li>
+      <li><h3 data-i18n="details.menu.title">Menu bar</h3><p data-i18n="details.menu">See the file count, collect the Desktop or hide the chair without opening a window.</p></li>
+      <li><h3 data-i18n="details.theme.title">Light and dark</h3><p data-i18n="details.theme">Follows your Mac's appearance, or the one you choose in Settings.</p></li>
+      <li><h3 data-i18n="details.lang.title">English and Spanish</h3><p data-i18n="details.lang">Follows your system language. You can switch in Settings.</p></li>
+      <li class="detail-wide"><h3 data-i18n="details.gate.title">The first time you open it</h3><p data-i18n="details.gate">Sillita is open source and distributed outside the App Store, so macOS may ask you to confirm. Allow it in System Settings → Privacy &amp; Security. On macOS 14 you can also right-click the app and choose Open.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <img src="assets/chairs/wood-medium.webp" width="1024" height="1024" loading="lazy" alt="">
+    <div class="footer-copy">
+      <h2 data-i18n="footer.title">Pull up a chair.</h2>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/cesaralvrz/sillita/releases/latest" data-i18n="hero.download">Download for macOS (.dmg)</a>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer" data-i18n-aria="footer.label">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#skins" data-i18n="nav.skins">Skins</a>
+      <a href="#claude">Claude</a>
+      <a href="https://github.com/cesaralvrz/sillita">GitHub</a>
+      <a href="https://github.com/cesaralvrz/sillita/blob/main/LICENSE" data-i18n="footer.license">MIT License</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
