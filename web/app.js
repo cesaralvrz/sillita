@@ -24,13 +24,15 @@ const SPANISH = {
   "nav.language": "Idioma",
   "nav.download": "Descargar",
   "hero.eyebrow": "Gratis y de código abierto · macOS 14+",
-  "hero.title": "El lugar para todo lo que aún no sabes dónde poner.",
+  "hero.titleLine1": "Un lugar para organizar",
+  "hero.titleLine2": "tu",
+  "hero.titleMess": "caos.",
   "hero.lede": "Ya conoces la silla donde se amontona la ropa. Sillita pone una en el escritorio de tu Mac, para capturas, descargas y borradores.",
   "hero.download": "Descargar para macOS",
   "hero.github": "Ver en GitHub",
   "video.label": "Vídeo de lanzamiento de Sillita",
   "video.play": "Reproducir el vídeo de lanzamiento",
-  "demo.title": "Prueba la silla aquí mismo",
+  "demo.title": "Pruébalo tú mismo:",
   "demo.label": "Demo interactiva del escritorio",
   "demo.files": "Archivos en el escritorio",
   "demo.skin": "Estilo de la silla",
@@ -151,6 +153,12 @@ const t = () => DYNAMIC[lang];
 function applyLanguage() {
   const copy = lang === "es" ? SPANISH : ENGLISH;
   document.documentElement.lang = lang;
+  const messEl = $("#mess-word");
+  if (messEl) {
+    const word = lang === "es" ? SPANISH["hero.titleMess"] : "mess.";
+    messEl.setAttribute("aria-label", word);
+    messEl.innerHTML = [...word].map((ch, i) => `<span class="m${i + 1}">${ch}</span>`).join("");
+  }
   document.title = copy["page.title"];
   description.content = copy["page.description"];
   for (const [selector, key, , write] of translatable) {

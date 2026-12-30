@@ -96,7 +96,15 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; font-variation-settings: "opsz" 72; }
+h1 { font-size: clamp(2.85rem, 6.8vw, 5.25rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; font-variation-settings: "opsz" 72; }
+.mess-word { display: inline-block; white-space: nowrap; color: var(--accent); cursor: default; }
+.mess-word span { display: inline-block; transition: transform .35s cubic-bezier(.22, 1.4, .36, 1); }
+.mess-word .m1 { transform: rotate(-7deg) translateY(3px); }
+.mess-word .m2 { transform: rotate(6deg) translateY(-4px); }
+.mess-word .m3 { transform: rotate(-5deg) translateY(4px); }
+.mess-word .m4 { transform: rotate(8deg) translateY(-2px); }
+.mess-word .m5 { transform: rotate(-6deg) translateY(3px); }
+h1:hover .mess-word span { transform: rotate(0deg) translateY(0px); }
 h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.025em; }
 h3 { font-size: 1.3125rem; line-height: 1.25; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
