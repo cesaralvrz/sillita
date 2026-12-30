@@ -1,0 +1,247 @@
+<!-- Scene 3: the chair lands on the desktop, eats the mess, and tidies it. 11.5 s -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #14100e; font-family: Inter, sans-serif; color: #231f1d; }
+    #root * { box-sizing: border-box; margin: 0; padding: 0; }
+    #d-cam, #d-wall, #d-dark, #d-flash, #d-flood { position: absolute; inset: 0; }
+    #d-wall { inset: -30px; }
+    #d-menubar { position: absolute; left: -30px; right: -30px; top: -30px; height: 74px; padding: 30px 58px 0; display: flex; align-items: center; gap: 30px; background: #faf0e0; font-size: 21px; }
+    #d-pile { position: absolute; inset: 0; z-index: 4; }
+    .m-file { position: absolute; }
+    .m-file svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .m-file svg > :first-child { filter: drop-shadow(0 3px 3px rgba(50, 30, 15, 0.35)); }
+    #d-dark { z-index: 5; background: radial-gradient(420px 480px at 1270px 640px, rgba(20, 14, 12, 0.42), rgba(20, 14, 12, 0.9)); }
+    #d-flash { z-index: 8; background: #fff6e4; }
+    #d-flood { z-index: 4; background: #2f4a3a; }
+    .d-title { position: absolute; left: 150px; z-index: 6; font: 900 150px/1.04 Nunito, sans-serif; letter-spacing: -0.035em; }
+    .d-title span { display: inline-block; }
+    .d-title .amber { color: #b4611a; }
+    #d-t0 { top: 390px; font-size: 140px; color: #fbeedb; }
+    #d-t0 .amber { color: #ffb765; }
+    #d-t1 { top: 400px; left: 230px; font-size: 176px; }
+    #d-t2 { top: 420px; font-size: 136px; }
+    #d-ring { position: absolute; left: 1270px; top: 890px; width: 1200px; height: 340px; margin: -170px 0 0 -600px; border-radius: 50%; border: 26px solid #fff6e4; z-index: 3; }
+    #d-chair { position: absolute; left: 970px; top: 330px; width: 600px; height: 600px; z-index: 5; }
+    #d-squash { position: absolute; inset: 0; transform-origin: 50% 94%; }
+    #d-squash img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #d-shadow { position: absolute; left: 90px; top: 520px; width: 420px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 38, 18, 0.45), rgba(60, 38, 18, 0)); }
+    .badge { display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #231f1d; color: #faf3e8;
+      font-family: Nunito, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px rgba(250, 243, 232, 0.4), 0 6px 14px rgba(40, 25, 10, 0.32); }
+    #d-badge { position: absolute; right: -20px; top: 18px; min-width: 110px; height: 76px; padding: 0 24px; font-size: 52px; }
+    /* App window: the real 440x540 pt layout at 1.7x */
+    #d-win { position: absolute; left: 150px; top: 100px; width: 748px; height: 918px; z-index: 7; border-radius: 26px; overflow: hidden;
+      background: #faf3e8; box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.18), 0 44px 100px rgba(60, 38, 18, 0.4), 0 10px 26px rgba(60, 38, 18, 0.18); }
+    #d-bar { position: absolute; left: 0; right: 0; top: 0; height: 58px; }
+    #d-bar i { position: absolute; top: 19px; width: 21px; height: 21px; border-radius: 50%; }
+    #d-bar h3 { font: 700 26px/58px Nunito, sans-serif; text-align: center; }
+    #d-gear { position: absolute; right: 26px; top: 15px; width: 28px; height: 28px; }
+    .d-screen { position: absolute; left: 34px; right: 34px; top: 62px; bottom: 0; }
+    .d-over-chair { position: absolute; left: 145px; top: 26px; width: 390px; height: 390px; }
+    .d-over-chair img { width: 100%; height: 100%; filter: drop-shadow(0 13px 16px rgba(0, 0, 0, 0.2)); }
+    #d-wbadge { position: absolute; right: 0; top: 8px; height: 50px; padding: 0 21px; font-size: 34px; }
+    .d-head { position: absolute; left: 0; right: 0; top: 448px; text-align: center; font: 800 37px/1.2 Nunito, sans-serif; letter-spacing: -0.01em; }
+    .d-sub { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-size: 25px; line-height: 1.3; color: #6f655e; }
+    .btn { position: absolute; height: 64px; border-radius: 19px; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .btn.pri { background: #231f1d; color: #faf3e8; }
+    .btn.sec { background: #faf3e8; border: 2px solid #d8c9b6; }
+    .d-hint { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; font-size: 21px; color: #6f655e; }
+    #d-org h2 { position: absolute; left: 0; top: 16px; font: 800 38px/1.2 Nunito, sans-serif; }
+    #d-org .lead { position: absolute; left: 0; top: 66px; font-size: 24px; color: #6f655e; }
+    #d-rows { position: absolute; left: 0; right: 0; top: 122px; height: 420px; border-radius: 20px; background: #f6ede0; border: 2px solid #e3d5c3; }
+    .d-row { position: absolute; left: 0; right: 0; height: 104px; padding: 0 24px; display: flex; align-items: center; gap: 19px; font-size: 27px; font-weight: 700; }
+    .d-row + .d-row { border-top: 2px solid #e3d5c3; }
+    .d-row .cb { width: 30px; height: 30px; }
+    .d-row .fo { width: 50px; height: 42px; }
+    .d-row .n { flex: 1; }
+    .d-row .st { position: relative; width: 130px; height: 40px; }
+    .d-row .ct { position: absolute; right: 0; top: 4px; font-size: 23px; font-weight: 400; color: #6f655e; white-space: nowrap; }
+    .d-row .ok { position: absolute; right: 0; top: 0; width: 40px; height: 40px; }
+    #d-foot { position: absolute; left: -34px; right: -34px; bottom: 0; height: 188px; border-top: 2px solid #e3d5c3; padding: 0 34px; }
+    #d-dest { position: absolute; left: 34px; right: 34px; top: 24px; display: flex; align-items: center; gap: 14px; font-size: 23px; }
+    #d-dest svg { width: 34px; height: 30px; }
+    #d-dest b { font-weight: 700; }
+    #d-dest span { flex: 1; color: #6f655e; }
+    #d-dest em { font-style: normal; font-weight: 700; font-size: 21px; color: #8f5212; }
+    #d-toast { position: absolute; left: 34px; right: 34px; bottom: 28px; height: 72px; border-radius: 20px; background: #231f1d; color: #faf3e8;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; }
+
+    #d-chip { position: absolute; left: 965px; width: 610px; top: 168px; height: 80px; border-radius: 40px; z-index: 6; background: #faf3e8;
+      box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.12), 0 14px 34px rgba(60, 38, 18, 0.22); display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 29px; font-weight: 700; }
+    #d-chip svg { width: 42px; height: 42px; }
+    #d-chip span { color: #6f655e; font-weight: 400; }
+
+    #d-cursor { position: absolute; left: 0; top: 0; width: 66px; height: 84px; z-index: 9; transform-origin: 8px 6px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
+  </style>
+  <div id="root" data-composition-id="sillita" data-width="1920" data-height="1080">
+    <div id="d-cam">
+      <div id="d-wall"></div>
+      <div id="d-menubar" data-layout-ignore></div>
+      <div id="d-ring" data-layout-ignore></div>
+      <div id="d-pile" data-layout-ignore></div>
+      <div id="d-flood" data-layout-ignore></div>
+      <div id="d-dark" data-layout-ignore></div>
+      <h2 id="d-t0" class="d-title"><span>Your</span> <span>desktop</span><br><span class="amber">needs</span> <span class="amber">one</span> <span class="amber">too.</span></h2>
+      <h1 id="d-t1" class="d-title"><span>Meet</span><br><span class="amber">Sillita.</span></h1>
+      <h2 id="d-t2" class="d-title"><span>All</span> <span>that</span> <span>mess.</span><br><span class="amber">One</span> <span class="amber">chair.</span></h2>
+      <div id="d-chair"><div id="d-shadow"></div>
+        <div id="d-squash"><img id="d-c0" src="assets/chair_empty.png" alt=""><img id="d-c1" src="assets/chair_light.png" alt=""><img id="d-c2" src="assets/chair_medium.png" alt=""><img id="d-c3" src="assets/chair_overflow.png" alt=""></div>
+        <div id="d-badge" class="badge" data-layout-ignore><span id="d-count">0</span></div>
+      </div>
+      <div id="d-clothes" data-layout-ignore></div>
+      <div id="d-chip" data-layout-ignore>Works offline <span>·</span> <svg id="d-claude" viewBox="-50 -50 100 100" aria-hidden="true"></svg>Optional Claude</div>
+      <div id="d-win">
+        <div id="d-bar">
+          <i style="left:24px;background:#ff5f57"></i><i style="left:58px;background:#febc2e"></i><i style="left:92px;background:#28c840"></i>
+          <h3>Sillita</h3>
+          <svg id="d-gear" viewBox="0 0 24 24" fill="none" stroke="#6f655e" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.4" /><circle cx="12" cy="12" r="7.6" /><path d="M12 1.6v2.8M12 19.6v2.8M1.6 12h2.8M19.6 12h2.8M4.7 4.7l2 2M17.3 17.3l2 2M4.7 19.3l2-2M17.3 6.7l2-2" /></svg>
+        </div>
+        <div id="d-full" class="d-screen">
+          <div class="d-over-chair"><img src="assets/chair_overflow.png" alt="" /><div id="d-wbadge" class="badge">248</div></div>
+          <p class="d-head">You have 248 files on the chair</p>
+          <p class="d-sub">This chair can't take any more!</p>
+          <div class="btn sec" style="left:68px;top:572px;width:262px">View files</div>
+          <div id="d-tidy" class="btn pri" style="left:350px;top:572px;width:262px">Tidy up ✨</div>
+          <p class="d-hint">Drag files to the chair</p>
+        </div>
+        <div id="d-org" class="d-screen">
+          <h2>Tidy up ✨</h2>
+          <p class="lead">Organize the 248 files on the chair.</p>
+          <div id="d-rows"></div>
+          <div id="d-foot">
+            <div id="d-dest"><svg viewBox="0 0 50 42"><path d="M3 9a5 5 0 0 1 5-5h10l6 6h18a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z" fill="#C87D32" /></svg><b>Destination</b><span>~/Documents/Sillita</span><em>Change...</em></div>
+            <div class="btn sec" style="left:34px;top:88px;width:330px">Cancel</div>
+            <div id="d-organize" class="btn pri" style="left:384px;top:88px;width:330px">Organize</div>
+          </div>
+        </div>
+        <div id="d-done" class="d-screen">
+          <div class="d-over-chair"><img src="assets/chair_empty.png" alt="" /></div>
+          <p class="d-head">Your chair is empty</p>
+          <p class="d-sub">Your desktop is clean</p>
+          <div class="btn sec" style="left:68px;top:572px;width:262px">View files</div>
+          <div class="btn pri" style="left:350px;top:572px;width:262px">Collect Desktop</div>
+          <div id="d-toast">248 files organized</div>
+        </div>
+      </div>
+
+      <svg id="d-cursor" viewBox="0 0 22 28" aria-hidden="true"><path d="M2 1.6v20.6l5-4.7 3.2 7.6 4-1.7-3.2-7.4h7Z" fill="#1c1917" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" /></svg>
+    </div>
+    <div id="d-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s), M = window.Mess, tl = gsap.timeline({ paused: true });
+      $("#d-wall").innerHTML = M.wallpaper("d"); $("#d-menubar").innerHTML = M.menubar;
+      const pile = M.pile(); $("#d-pile").innerHTML = M.pileHTML(pile, "d-p");
+      /* ---------- Organize rows ---------- */
+      const groups = [["Screenshots", 124], ["Documents", 58], ["Videos", 21], ["Other", 45]];
+      $("#d-rows").innerHTML = groups.map(([n, c], i) => `<div class="d-row" id="d-r${i}" style="top:${i * 104}px">
+        <svg class="cb" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" rx="7" fill="#C87D32"/><path d="M8 15.500l5 5 9-11" fill="none" stroke="#faf3e8" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="fo" viewBox="0 0 50 42"><path d="M3 9a5 5 0 0 1 5-5h10l6 6h18a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z" fill="#C87D32"/></svg>
+        <span class="n">${n}</span><span class="st"><span class="ct">${c} files</span><svg class="ok" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#3F7A3A"/><path d="M12 20.500l6 6 11-13" fill="none" stroke="#faf3e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`).join("");
+
+      /* ---------- Starburst, same geometry as the app's Settings screen ---------- */
+      let rays = "";
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6 - Math.PI / 2, big = i % 2 === 0, o = 50 * (big ? 0.96 : 0.8), w = 50 * (big ? 0.085 : 0.07), c = Math.cos(a), s = Math.sin(a);
+        const p = (r, k) => `${(c * r - s * w * k).toFixed(2)} ${(s * r + c * w * k).toFixed(2)}`;
+        rays += `M${p(10, 1)}L${p(o, 0.45)}Q${p(o + 1.5, 0)} ${p(o, -0.45)}L${p(10, -1)}Z`;
+      }
+      $("#d-claude").innerHTML = `<path d="${rays}" fill="#D97757"/><circle r="12" fill="#D97757"/>`;
+
+      const show = (sel, t, from, to) => tl.fromTo(sel, { opacity: 0, ...from }, { opacity: 1, ...to }, t);
+      const swap = (a, b, t) => { tl.set(b, { opacity: 1 }, t); tl.set(a, { opacity: 0 }, t + 0.02); };
+      const words = (sel, t, gap) => tl.fromTo(`${sel} span`, { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.8)", stagger: gap }, t);
+      const out = (sel, t) => tl.to(`${sel} span`, { opacity: 0, y: -34, duration: 0.12, ease: "power2.in" }, t);
+      const count = { n: 0 }, tick = (n, t, d, ease = "none") => tl.to(count, { n, duration: d, ease, onUpdate: () => { $("#d-count").textContent = Math.round(count.n); } }, t);
+      const click = (btn, t) => {
+        tl.to("#d-cursor", { scale: 0.84, duration: 0.06, ease: "power2.out" }, t - 0.06).to("#d-cursor", { scale: 1, duration: 0.18, ease: "power2.out" }, t);
+        if (btn) tl.to(btn, { scale: 0.95, duration: 0.06 }, t - 0.06).to(btn, { scale: 1, duration: 0.14 }, t);
+      };
+      gsap.set("#d-c1, #d-c2, #d-c3, #d-win, #d-chip, #d-org, #d-done, #d-toast, .d-row .ok, #d-badge, #d-ring, #d-flash, #d-chair, .d-title span", { opacity: 0 });
+      gsap.set("#d-flood", { clipPath: "circle(0px at 1270px 640px)" });
+      gsap.set("#d-cursor", { x: 1960, y: 1120 });
+      pile.forEach((f, i) => gsap.set(`#d-p${i}`, { rotation: f.rot }));
+
+      /* the empty spot */
+      words("#d-t0", 0.12, 0.07); out("#d-t0", 1.32);
+
+      /* 1.5: it lands, and everything jumps out of its way */
+      tl.set("#d-chair", { opacity: 1 }, 1.24);
+      tl.fromTo("#d-chair", { y: -1100, rotation: -9 }, { y: 0, rotation: 0, duration: 0.26, ease: "power2.in" }, 1.24);
+      tl.set("#d-flash", { opacity: 0.9 }, 1.5); tl.to("#d-flash", { opacity: 0, duration: 0.3, ease: "power2.out" }, 1.53);
+      tl.set("#d-dark", { opacity: 0 }, 1.5);
+      tl.set("#d-ring", { opacity: 0.9 }, 1.5); tl.fromTo("#d-ring", { scale: 0.25 }, { scale: 2.6, duration: 0.6, ease: "power2.out" }, 1.5); tl.to("#d-ring", { opacity: 0, duration: 0.4, ease: "none" }, 1.7);
+      M.squash(tl, "#d-squash", 1.5, 2);
+      M.shake(tl, "#d-cam", 1.5, 26, 0.6);
+      words("#d-t1", 1.62, 0.14);
+      out("#d-t1", 4.5);
+
+      const r = M.rng(99);
+      pile.forEach((f, i) => {
+        const dx = f.x - 960, dy = f.y - 560, a = Math.atan2(dy, dx) + (r() - 0.5) * 0.3;
+        // out to a ring that leaves the title and the chair clear
+        const ring = 1 / Math.sqrt((Math.cos(a) / 960) ** 2 + (Math.sin(a) / 480) ** 2) * (1 + r() * 0.3);
+        const px = 960 + Math.cos(a) * ring - f.x, py = 560 + Math.sin(a) * ring - f.y, el = `#d-p${i}`, spin = (r() - 0.5) * 300;
+        tl.to(el, { x: px, y: py, rotation: f.rot + spin, scale: 0.86, duration: 0.7, ease: "expo.out" }, 1.5);
+        // then round and into the chair: angle and radius move separately, which draws a spiral
+        const t = 2.5 + 1.9 * Math.pow(((i * 61) % pile.length) / pile.length, 0.75), sx = f.x + px, sy = f.y + py;
+        const rad = Math.hypot(sx - 1270, sy - 600), ang = Math.atan2(sy - 600, sx - 1270), q = { k: 0 }, node = $(el);
+        const at = (k) => { const R = rad * (1 - k * k), A = ang + 2.3 * k * k; return [1270 + Math.cos(A) * R - f.x, 600 + Math.sin(A) * R * (1 - 0.25 * k) - f.y - Math.sin(k * Math.PI) * 60]; };
+        tl.to(el, { keyframes: [0.2, 0.4, 0.55, 0.7, 0.8, 0.9, 1].map((k, j, all) => { const [x, y] = at(k); return { x, y, duration: 0.72 * (k - (all[j - 1] || 0)), ease: "none" }; }), ease: "none" }, t);
+        tl.to(el, { rotation: f.rot + spin + 260, scale: 0.34, duration: 0.72, ease: "power2.in" }, t);
+        tl.to(el, { opacity: 0, duration: 0.05, ease: "none" }, t + 0.68);
+      });
+      show("#d-badge", 2.95, { scale: 0.2 }, { scale: 1, duration: 0.35, ease: "back.out(2.4)" });
+      tick(248, 3.1, 2.0, "power1.in");
+      swap("#d-c0", "#d-c1", 3.25); swap("#d-c1", "#d-c2", 4.0); swap("#d-c2", "#d-c3", 4.75);
+      [[3.25, 0.8], [3.625, 0.5], [4.0, 1.1], [4.375, 0.6], [4.75, 1.4], [5.1, 1.8]].forEach(([t, k]) => M.squash(tl, "#d-squash", t, k));
+      tl.to("#d-badge", { scale: 1.35, duration: 0.1, ease: "power2.out" }, 5.1).to("#d-badge", { scale: 1, duration: 0.35, ease: "back.out(2.5)" }, 5.2);
+      words("#d-t2", 4.9, 0.1); out("#d-t2", 6.5);
+
+      /* tidy up */
+      tl.to("#d-cursor", { x: 1300, y: 640, duration: 0.6, ease: "power3.out" }, 5.85);
+      click(null, 6.5); M.squash(tl, "#d-squash", 6.5, 0.6);
+      show("#d-win", 6.55, { scale: 0.12, x: 720, y: 80, transformOrigin: "50% 50%" }, { scale: 1, x: 0, y: 0, duration: 0.42, ease: "expo.out" });
+      tl.to("#d-cursor", { x: 690, y: 690, duration: 0.5, ease: "power2.inOut" }, 7.0);
+      click("#d-tidy", 7.75);
+      tl.to("#d-full", { opacity: 0, x: -70, duration: 0.12, ease: "power2.in" }, 7.78);
+      show("#d-org", 7.9, { x: 70 }, { x: 0, duration: 0.3, ease: "power4.out" });
+      groups.forEach((g, i) => show(`#d-r${i}`, 7.94 + i * 0.06, { x: 50 }, { x: 0, duration: 0.3, ease: "power4.out" }));
+      show("#d-chip", 8.0, { scale: 0.7, y: 26 }, { scale: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" });
+      tl.fromTo("#d-claude", { rotation: -160, transformOrigin: "50% 50%" }, { rotation: 0, duration: 0.9, ease: "power3.out" }, 8.0);
+      tl.to("#d-cursor", { x: 715, y: 965, duration: 0.45, ease: "power2.inOut" }, 8.4);
+      click("#d-organize", 9.0);
+      groups.forEach((g, i) => {
+        const t = 9.06 + i * 0.09;
+        tl.set(`#d-r${i} .ct`, { opacity: 0 }, t);
+        show(`#d-r${i} .ok`, t, { scale: 0.2, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.26, ease: "back.out(2.6)" });
+        const s = 9.4 + (3 - i) * 0.05;
+        tl.to(`#d-r${i}`, { y: 440 - i * 104, scale: 0.1, transformOrigin: "7% 50%", duration: 0.3, ease: "power3.in" }, s).to(`#d-r${i}`, { opacity: 0, duration: 0.05, ease: "none" }, s + 0.26);
+      });
+
+      /* the clothes leap off the chair */
+      const pop = [["beanie", 200, -900, 500], ["sweater", 760, -640, -420], ["scarf", 860, -300, 500], ["hoodie", 420, -860, -500], ["knit", 900, 60, 380]];
+      $("#d-clothes").innerHTML = pop.map((p, i) => `<div style="position:absolute;left:1270px;top:${[416, 480, 640, 610, 660][i]}px;z-index:6" id="d-gw${i}">${M.garment(p[0], `d-g${i}`, 0.625)}</div>`).join("");
+      gsap.set("#d-clothes .m-cloth", { opacity: 0 });
+      pop.forEach(([, x, y, spin], i) => {
+        tl.set(`#d-g${i}`, { opacity: 1 }, 9.5);
+        tl.fromTo(`#d-g${i}`, { x: 0, rotation: 0 }, { x, rotation: spin, duration: 0.8, ease: "none" }, 9.5);
+        tl.fromTo(`#d-g${i}`, { y: 0 }, { y, duration: 0.8, ease: "power1.out" }, 9.5);
+      });
+      swap("#d-c3", "#d-c0", 9.5); M.squash(tl, "#d-squash", 9.5, 1.7);
+      tick(0, 9.3, 0.25);
+      tl.to("#d-badge", { opacity: 0, scale: 0.3, duration: 0.14, ease: "power2.in" }, 9.62);
+      tl.to("#d-org", { opacity: 0, duration: 0.08, ease: "none" }, 9.72);
+      show("#d-done", 9.78, { scale: 0.97 }, { scale: 1, duration: 0.24, ease: "power3.out" });
+      show("#d-toast", 9.84, { y: 40 }, { y: 0, duration: 0.28, ease: "power4.out" });
+      tl.to("#d-cursor", { x: 1010, y: 1130, duration: 0.4, ease: "power2.in" }, 9.55);
+
+      /* hand-off to the skins */
+      tl.to("#d-chip", { opacity: 0, y: -20, duration: 0.14, ease: "power2.in" }, 10.95);
+      tl.to("#d-win", { x: -1120, duration: 0.36, ease: "power3.in" }, 10.92);
+      tl.to("#d-flood", { clipPath: "circle(1500px at 1270px 640px)", duration: 0.42, ease: "power2.in" }, 11.04);
+      tl.to("#d-chair", { x: -310, y: 70, duration: 0.44, ease: "power3.inOut" }, 11.04);
+      window.__timelines["sillita"] = tl;
+    })();
+  </script>
+</template>

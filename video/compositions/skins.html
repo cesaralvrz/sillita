@@ -1,88 +1,112 @@
-<!-- Scene 4: three skins, then the light-to-dark wipe. 5.7 s. Starts on the exact chair position scene 3 ends on. -->
+<!-- Scene 4: three skins, three worlds, one slot machine. 5 s, one idea per beat. -->
 <template>
   <style>
-    #root { position: absolute; inset: 0; overflow: hidden; background: #1e1b18; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #2f4a3a; font-family: Inter, sans-serif; }
     #root * { box-sizing: border-box; margin: 0; padding: 0; }
-    .k-world { position: absolute; inset: 0; background: var(--k-bg); color: var(--k-ink); font-family: Inter, sans-serif; }
-    #k-light { --k-bg: #faf3e8; --k-card: #f4eadb; --k-line: #e3d5c3; --k-ink: #231f1d; --k-soft: #6f655e; --k-amber: #b4611a; --k-accent: #c87d32; --k-shade: rgba(60, 38, 18, 0.3); }
-    #k-dark { --k-bg: #1e1b18; --k-card: #2a2521; --k-line: #3e3731; --k-ink: #f5ece0; --k-soft: #ada296; --k-amber: #e09648; --k-accent: #e09648; --k-shade: rgba(0, 0, 0, 0.55); }
-    .k-head { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 900 124px/1.1 Nunito, sans-serif; letter-spacing: -0.035em; }
-    .k-head span { display: inline-block; }
-    .k-head .amber { color: var(--k-amber); }
-    .k-card { position: absolute; top: 272px; width: 480px; height: 590px; border-radius: 40px; background: var(--k-card); border: 2px solid var(--k-line); }
-    .k-name { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font: 800 42px/1.2 Nunito, sans-serif; }
-    .k-ring { position: absolute; inset: -2px; border-radius: 40px; border: 6px solid var(--k-accent); }
-    .k-chair { position: absolute; top: 290px; left: 660px; width: 600px; height: 600px; }
-    .k-chair img { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .k-in { position: absolute; inset: 0; transform-origin: 50% 94%; }
-    .k-shadow { position: absolute; left: 90px; top: 520px; width: 420px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, var(--k-shade), transparent); }
-    .k-foot { position: absolute; left: 0; right: 0; top: 916px; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
-    .k-foot i { font-style: normal; color: var(--k-soft); margin: 0 18px; }
-    #k-edge { position: absolute; left: 0; top: -100px; width: 14px; height: 1280px; background: #e09648; opacity: 0; }
+    .s-world { position: absolute; inset: 0; overflow: hidden; }
+    .s-word { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font: 900 590px/1 Nunito, sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+    .s-word span { display: inline-block; }
+    .s-chair { position: absolute; left: 660px; top: 400px; width: 600px; height: 600px; }
+    .s-chair .in { position: absolute; inset: 0; transform-origin: 50% 94%; }
+    .s-chair img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .s-shadow { position: absolute; left: 60px; top: 510px; width: 480px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent); }
+    #s-wood { background: #2f4a3a; } #s-wood .s-word { color: #f0c98d; font-size: 510px; top: 60px; }
+    #s-pixel { background: #1d1b4c; } #s-clay { background: #f3a99b; } #s-clay .s-word { color: #fff1e6; text-shadow: 0 10px 0 #d9786a, 0 24px 30px rgba(120, 40, 30, 0.35); }
+    #s-pixel svg.grid, #s-pixel svg.word { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s-pixel img { image-rendering: pixelated; }
+    .s-px { position: absolute; width: 36px; height: 36px; }
+    #s-mosaic { position: absolute; inset: 0; } #s-mosaic i { position: absolute; width: 161px; height: 181px; background: #ffcf4a; }
+    .s-ring { position: absolute; left: 960px; top: 720px; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%; border: 6px dashed #f0c98d; opacity: 0.5; }
+    .s-panel { position: absolute; top: 0; width: 641px; height: 1080px; overflow: hidden; }
+    .s-reel { position: absolute; left: 60px; top: 0; width: 520px; }
+    .s-reel img { position: absolute; left: 0; width: 520px; height: 520px; }
+    .s-pshadow { position: absolute; left: 110px; top: 700px; width: 420px; height: 80px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), transparent); }
+    .s-name { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 900 96px/1 Nunito, sans-serif; letter-spacing: -0.02em; }
+    #s-bar { position: absolute; left: 0; right: 0; top: 822px; height: 258px; background: #faf3e8; display: flex; align-items: center; justify-content: center; gap: 44px; font: 900 180px/1 Nunito, sans-serif; letter-spacing: -0.035em; color: #231f1d; }
+    #s-bar .amber { color: #b4611a; }
+    #s-iris { position: absolute; inset: 0; background: #1e1b18; }
   </style>
   <div id="root" data-composition-id="skins" data-width="1920" data-height="1080">
-    <div id="k-light" class="k-world"></div>
-    <div id="k-dark" class="k-world" data-layout-ignore></div>
-    <div id="k-edge" data-layout-ignore></div>
+    <div id="s-wood" class="s-world"><h2 class="s-word" data-layout-ignore><span>W</span><span>O</span><span>O</span><span>D</span></h2><div class="s-ring" data-layout-ignore></div><div class="s-chair"><div class="s-shadow"></div><div class="in"><img class="e" src="assets/chair_empty.png" alt=""><img class="m" src="assets/chair_medium.png" alt=""></div></div></div>
+    <div id="s-pixel" class="s-world" data-layout-ignore></div>
+    <div id="s-mosaic" data-layout-ignore></div>
+    <div id="s-clay" class="s-world" data-layout-ignore><h2 class="s-word"><span>C</span><span>L</span><span>A</span><span>Y</span></h2><div class="s-chair"><div class="s-shadow"></div><div class="in"><img class="e" src="assets/chair_clay_empty.png" alt=""><img class="m" src="assets/chair_clay_medium.png" alt=""></div></div></div>
+    <div id="s-slots" data-layout-ignore></div>
+    <div id="s-bar" data-layout-ignore><span>Make</span><span>it</span><span class="amber">yours.</span></div>
+    <div id="s-iris" data-layout-ignore></div>
   </div>
   <script>
     (() => {
-      const skins = [
-        { id: "clay", en: "Clay", es: "Arcilla", x: 510, base: "chair_clay_" },
-        { id: "wood", en: "Wood", es: "Madera", x: -510, base: "chair_" },
-        { id: "pixel", en: "Pixel", es: "Pixel", x: 0, base: "chair_pixel_" },
-      ];
-      // Same scene twice, in light English and dark Spanish; the wipe uncovers the second.
-      const world = (es) => `
-        <h2 class="k-head">${(es ? ["Hazla", "tuya."] : ["Make", "it", "yours."]).map((w, i, a) => `<span class="${i === a.length - 1 ? "amber" : ""}">${w}</span>`).join(" ")}</h2>
-        ${skins.map((s) => `<div class="k-card k-card-${s.id}" style="left:${720 + s.x}px"><div class="k-ring k-ring-${s.id}"></div><p class="k-name">${es ? s.es : s.en}</p></div>`).join("")}
-        ${skins.map((s) => `<div class="k-chair k-${s.id}"><div class="k-shadow"></div><div class="k-in"><img class="k-e" src="assets/${s.base}empty.png" alt=""><img class="k-m" src="assets/${s.base}medium.png" alt=""></div></div>`).join("")}
-        <p class="k-foot">Light &amp; Dark<i>·</i>English &amp; Spanish</p>`;
-      document.querySelector("#k-light").innerHTML = world(false);
-      document.querySelector("#k-dark").innerHTML = world(true);
+      const $ = (s) => document.querySelector(s), M = window.Mess, tl = gsap.timeline({ paused: true });
 
-      const tl = gsap.timeline({ paused: true });
-      gsap.set(".k-m, .k-foot, .k-ring", { opacity: 0 });
-      gsap.set(".k-pixel, .k-clay", { opacity: 0 });
+      /* PIXEL is drawn from an actual 5x7 bitmap */
+      const glyph = { P: "1111010001100011111010000100001 0000", I: "11111001000010000100001000010011111", X: "10001100010101000100010101000110001", E: "11111100001000011110100001000011111", L: "10000100001000010000100001000011111" };
+      glyph.P = "11110100011000111110100001000010000";
+      const cell = 62; let word = "", gx = (1920 - 29 * cell) / 2;
+      "PIXEL".split("").forEach((ch, l) => { word += `<g class="s-gl" id="s-gl${l}">`; [...glyph[ch]].forEach((b, i) => { if (b === "1") word += `<rect x="${gx + l * 6 * cell + (i % 5) * cell}" y="${70 + Math.floor(i / 5) * cell}" width="${cell}" height="${cell}" fill="${["#ff5d8f", "#ffcf4a", "#3fe0c5", "#ff8a3d", "#8f7bff"][l]}"/>`; }); word += "</g>"; });
+      let grid = ""; for (let x = 0; x <= 1920; x += 64) grid += `M${x} 0V1080`; for (let y = 0; y <= 1080; y += 64) grid += `M0 ${y}H1920`;
+      const r = M.rng(31), px = Array.from({ length: 22 }, (_, i) => [Math.round(r() * 29) * 64, Math.round(r() * 16) * 64, ["#ff5d8f", "#ffcf4a", "#3fe0c5"][i % 3]]);
+      $("#s-pixel").innerHTML = `<svg class="grid" viewBox="0 0 1920 1080"><path d="${grid}" stroke="#34318a" stroke-width="3"/></svg>${px.map(([x, y, c], i) => `<i class="s-px" id="s-px${i}" style="left:${x + 14}px;top:${y + 14}px;background:${c}"></i>`).join("")}<svg class="word" viewBox="0 0 1920 1080">${word}</svg><div class="s-chair"><div class="s-shadow"></div><div class="in"><img class="e" src="assets/chair_pixel_empty.png" alt=""><img class="m" src="assets/chair_pixel_medium.png" alt=""></div></div>`;
+      const order = Array.from({ length: 72 }, (_, i) => i).sort(() => r() - 0.5);
+      let mos = ""; for (let i = 0; i < 72; i++) mos += `<i id="s-mo${i}" style="left:${(i % 12) * 160}px;top:${Math.floor(i / 12) * 180}px"></i>`;
+      $("#s-mosaic").innerHTML = mos;
 
-      // wood slides to its card; the other two come out from behind it
-      const S = 0.7, rest = { y: -52, scale: S };
-      tl.fromTo(".k-wood", { x: 0, y: 0, scale: 1 }, { x: -510, ...rest, duration: 0.62, ease: "power3.inOut" }, 0.08);
-      tl.set(".k-pixel, .k-clay", { opacity: 1 }, 0.36);
-      tl.fromTo(".k-pixel", { x: -120, y: -30, scale: 0.55, rotation: -8 }, { x: 0, ...rest, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 0.36);
-      tl.fromTo(".k-clay", { x: -120, y: -30, scale: 0.55, rotation: 8 }, { x: 510, ...rest, rotation: 0, duration: 0.7, ease: "power4.out" }, 0.42);
-      [["wood", 0.42], ["pixel", 0.5], ["clay", 0.58]].forEach(([id, t]) => tl.fromTo(`.k-card-${id}`, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, t));
-      ["#k-light", "#k-dark"].forEach((w) => tl.fromTo(`${w} .k-head span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "none", stagger: 0.08 }, 0.7));
+      const reels = [["Wood", "#2f4a3a", "#f0c98d", "chair_overflow", 3.5], ["Pixel", "#1d1b4c", "#ffcf4a", "chair_pixel_overflow", 3.75], ["Clay", "#f3a99b", "#6e2a20", "chair_clay_overflow", 4.0]];
+      const strip = ["chair_pixel_light", "chair_clay_medium", "chair_medium", "chair_pixel_empty", "chair_clay_light", "chair_light", "chair_pixel_medium", "chair_clay_empty", "chair_empty"];
+      $("#s-slots").innerHTML = reels.map(([n, bg, ink, end], i) => `<div class="s-panel" id="s-pa${i}" style="left:${i * 640}px;background:${bg}"><div class="s-pshadow"></div><p class="s-name" style="color:${ink}">${n}</p><div class="s-reel" id="s-re${i}">${[end, ...strip.slice(i * 2), ...strip.slice(0, i * 2)].map((c, k) => `<img src="assets/${c}.png" alt="" style="top:${-k * 620}px">`).join("")}</div></div>`).join("");
 
-      // each skin gets picked, and fills up
-      [["wood", 1.3], ["pixel", 1.68], ["clay", 2.06]].forEach(([id, t], i) => {
-        tl.fromTo(`.k-ring-${id}`, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, t);
-        if (i < 2) tl.to(`.k-ring-${id}`, { opacity: 0, duration: 0.12, ease: "none" }, t + 0.36);
-        const el = `.k-${id} .k-in`;
-        tl.to(el, { scaleX: 1.08, scaleY: 0.88, duration: 0.09, ease: "power2.out" }, t).to(el, { scaleX: 0.97, scaleY: 1.05, duration: 0.13, ease: "sine.inOut" }, t + 0.09).to(el, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1, 0.5)" }, t + 0.22);
-        tl.to(`.k-${id} .k-m`, { opacity: 1, duration: 0.12, ease: "none" }, t + 0.03).to(`.k-${id} .k-e`, { opacity: 0, duration: 0.08, ease: "none" }, t + 0.12);
+      gsap.set(".s-chair .m, #s-pixel, .s-panel, #s-bar, .s-name", { opacity: 0 });
+      gsap.set("#s-mosaic i", { scale: 0 }); gsap.set("#s-clay", { clipPath: "circle(0px at 960px 1150px)" }); gsap.set("#s-iris", { clipPath: "circle(1200px at 960px 310px)", opacity: 0 });
+      const fill = (w, t) => { tl.set(`${w} .m`, { opacity: 1 }, t); tl.set(`${w} .e`, { opacity: 0 }, t + 0.02); };
+
+      /* 0.0 WOOD: solid, heavy, spins on the spot */
+      tl.fromTo("#s-wood .s-word span", { y: -760, rotation: (i) => [-14, 10, -8, 12][i] }, { y: 0, rotation: (i) => [-3, 2, -2, 3][i], duration: 0.34, ease: "bounce.out", stagger: 0.05 }, 0.0);
+      tl.fromTo("#s-wood .s-ring", { rotation: 0, scale: 0.6 }, { rotation: 60, scale: 1.25, duration: 1.1, ease: "power2.out" }, 0);
+      tl.to("#s-wood .in", { y: -150, duration: 0.2, ease: "power2.out" }, 0.2).to("#s-wood .in", { y: 0, duration: 0.1, ease: "power2.in" }, 0.4);
+      tl.to("#s-wood .in", { scaleX: -1, duration: 0.12, ease: "sine.in" }, 0.2).to("#s-wood .in", { scaleX: 1, duration: 0.12, ease: "sine.out" }, 0.34);
+      fill("#s-wood", 0.5); M.squash(tl, "#s-wood .in", 0.5, 1.6);
+
+      /* 1.0 PIXEL: blocks take the screen, everything moves in steps */
+      for (let i = 0; i < 72; i++) {
+        const d = order[i] / 72;
+        tl.set(`#s-mo${i}`, { scale: 1 }, 0.8 + d * 0.18); tl.set(`#s-mo${i}`, { scale: 0 }, 1.02 + d * 0.16);
+      }
+      tl.set("#s-pixel", { opacity: 1 }, 1.0); tl.set("#s-wood", { opacity: 0 }, 1.02);
+      for (let l = 0; l < 5; l++) tl.to(`#s-gl${l}`, { keyframes: [{ y: -62, duration: 0.09 }, { y: 0, duration: 0.09 }], ease: "steps(2)" }, 1.12 + l * 0.09).to(`#s-gl${l}`, { keyframes: [{ y: -62, duration: 0.08 }, { y: 0, duration: 0.08 }], ease: "steps(2)" }, 1.58 + l * 0.05);
+      px.forEach((p, i) => tl.fromTo(`#s-px${i}`, { y: 0 }, { y: i % 2 ? -256 : 256, duration: 1.0, ease: "steps(8)" }, 1.0));
+      tl.to("#s-pixel .in", { y: -180, duration: 0.2, ease: "steps(4)" }, 1.12).to("#s-pixel .in", { y: 0, duration: 0.18, ease: "steps(4)" }, 1.32);
+      fill("#s-pixel", 1.5);
+      tl.to("#s-pixel .in", { scaleY: 0.86, duration: 0.02, ease: "none" }, 1.5).to("#s-pixel .in", { scaleY: 1.06, duration: 0.02, ease: "none" }, 1.58).to("#s-pixel .in", { scaleY: 1, duration: 0.02, ease: "none" }, 1.66);
+
+      /* 2.0 CLAY: a blob swallows the screen, everything is squishy */
+      tl.to("#s-clay", { clipPath: "circle(1420px at 960px 1000px)", duration: 0.3, ease: "power2.in" }, 1.78);
+      tl.fromTo("#s-clay .s-word span", { scaleY: 0.2, scaleX: 1.35, transformOrigin: "50% 100%" }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: "elastic.out(1.1, 0.38)", stagger: 0.06 }, 2.0);
+      tl.fromTo("#s-clay .in", { scaleY: 0.3, scaleX: 1.5 }, { scaleY: 1, scaleX: 1, duration: 0.48, ease: "elastic.out(1.1, 0.45)" }, 2.0);
+      fill("#s-clay", 2.5);
+      tl.to("#s-clay .in", { scaleY: 0.55, scaleX: 1.35, duration: 0.07, ease: "power2.out" }, 2.5).to("#s-clay .in", { scaleY: 1.22, scaleX: 0.86, duration: 0.12, ease: "sine.inOut" }, 2.57).to("#s-clay .in", { scaleY: 1, scaleX: 1, duration: 0.4, ease: "elastic.out(1.1, 0.4)" }, 2.69);
+
+      /* 3.0 slot machine: three reels, three chairs, jackpot */
+      reels.forEach(([, , , , stop], i) => {
+        const s = 2.94 + i * 0.05;
+        tl.set(`#s-pa${i}`, { opacity: 1 }, s);
+        tl.fromTo(`#s-pa${i}`, { y: i % 2 ? 1080 : -1080 }, { y: 0, duration: 0.2, ease: "power3.out" }, s);
+        tl.fromTo(`#s-re${i}`, { y: 235 + 620 * 9 }, { y: 235, duration: stop - s, ease: "power1.out" }, s);
+        tl.to(`#s-re${i}`, { y: 262, duration: 0.05, ease: "power2.out" }, stop).to(`#s-re${i}`, { y: 235, duration: 0.2, ease: "back.out(3)" }, stop + 0.05);
+        tl.fromTo(`#s-pa${i} .s-name`, { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power3.out" }, stop);
+        tl.set(`#s-re${i} img:not(:first-child)`, { opacity: 0 }, stop);
+        // and a little dance on the beat
+        [4.25, 4.5].forEach((t, b) => tl.to(`#s-re${i}`, { y: (i + b) % 2 ? 190 : 235, rotation: (i + b) % 2 ? 6 : -6, duration: 0.12, ease: "power2.out" }, t).to(`#s-re${i}`, { y: 235, rotation: 0, duration: 0.12, ease: "power2.in" }, t + 0.12));
       });
+      gsap.set(".s-reel", { transformOrigin: "50% 260px" });
+      tl.set("#s-bar", { opacity: 1 }, 3.3);
+      tl.fromTo("#s-bar", { y: 270 }, { y: 0, duration: 0.26, ease: "back.out(1.4)" }, 3.3);
+      tl.fromTo("#s-bar span", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(2.6)", stagger: 0.09 }, 3.4);
 
-      // diagonal wipe: x is where the edge meets the top of the frame, it leans 300px to the left at the bottom
-      const lean = 300, wipe = { x: 0 };
-      const draw = () => {
-        const x = wipe.x;
-        document.querySelector("#k-dark").style.clipPath = `polygon(0px 0px, ${x}px 0px, ${x - lean}px 1080px, 0px 1080px)`;
-      };
-      draw();
-      tl.fromTo(wipe, { x: 0 }, { x: 2240, duration: 0.95, ease: "power2.inOut", onUpdate: draw }, 2.75);
-      tl.set("#k-edge", { opacity: 1 }, 2.75); // hidden until the wipe starts
-      const ang = (Math.atan2(lean, 1080) * 180) / Math.PI;
-      tl.fromTo("#k-edge", { x: -157, rotation: ang }, { x: 2083, rotation: ang, duration: 0.95, ease: "power2.inOut" }, 2.75);
-      tl.fromTo("#k-dark .k-foot", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "none" }, 3.5);
-
-      // the three gather where the app icon will appear
-      tl.to(".k-head span, .k-foot", { opacity: 0, filter: "blur(9px)", duration: 0.18, ease: "none" }, 5.05);
-      tl.to(".k-card", { opacity: 0, scale: 0.92, duration: 0.22, ease: "power2.in" }, 5.08);
-      ["wood", "pixel", "clay"].forEach((id, i) => {
-        tl.to(`.k-${id}`, { x: 0, y: -280, scale: 0.12, duration: 0.46, ease: "power3.in" }, 5.12 + i * 0.03);
-        tl.to(`.k-${id}`, { opacity: 0, duration: 0.05, ease: "none" }, 5.55 + i * 0.03);
-      });
+      /* close on black where the icon will be */
+      tl.set("#s-wood, #s-pixel, #s-clay", { opacity: 0 }, 3.3);
+      const iris = { r: 1300 }, draw = () => { $("#s-iris").style.clipPath = `path(evenodd, "M0 0H1920V1080H0Z M${960 - iris.r} 310a${iris.r} ${iris.r} 0 1 0 ${2 * iris.r} 0a${iris.r} ${iris.r} 0 1 0 ${-2 * iris.r} 0Z")`; };
+      draw(); tl.set("#s-iris", { opacity: 1 }, 4.72);
+      tl.fromTo(iris, { r: 1300 }, { r: 0.1, duration: 0.26, ease: "power2.in", onUpdate: draw }, 4.72);
       window.__timelines["skins"] = tl;
     })();
   </script>

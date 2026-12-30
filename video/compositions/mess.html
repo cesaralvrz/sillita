@@ -1,0 +1,100 @@
+<!-- Scene 1: one screenshot becomes a landslide. 0-8 s -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #14100e; font-family: Inter, sans-serif; color: #231f1d; }
+    #root * { box-sizing: border-box; margin: 0; padding: 0; }
+    #a-cam, #a-wall, #a-pile, #a-dusk, #a-dark { position: absolute; inset: 0; }
+    #a-cam { inset: -30px; }
+    #a-in { position: absolute; left: 30px; top: 30px; width: 1920px; height: 1080px; }
+    #a-wall { inset: -30px; }
+    #a-menubar { position: absolute; left: -30px; right: -30px; top: -30px; height: 74px; padding: 30px 58px 0; display: flex; align-items: center; gap: 30px; background: #faf0e0; font-size: 21px; z-index: 2; }
+    #a-dusk { inset: -30px; background: linear-gradient(#6b1d12, #a8431c); mix-blend-mode: multiply; }
+    #a-dark { background: #14100e; z-index: 20; }
+    .m-file { position: absolute; }
+    .m-file svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .m-file svg > :first-child { filter: drop-shadow(0 3px 3px rgba(50, 30, 15, 0.35)); }
+    .a-title { position: absolute; left: 0; right: 0; text-align: center; font: 900 150px/1.04 Nunito, sans-serif; letter-spacing: -0.035em; z-index: 8; }
+    .a-title span { display: inline-block; }
+    .a-title .amber { color: #a4550f; }
+    #a-t1, #a-t2 { top: 560px; }
+    #a-t3 { top: 370px; font-size: 200px; color: #faf3e8; z-index: 21; }
+    #a-t3 .amber { color: #f0a552; }
+    .a-first { position: absolute; width: 300px; text-align: center; z-index: 5; }
+    .a-first svg { display: block; width: 190px; height: 190px; margin: 0 auto; filter: drop-shadow(0 10px 14px rgba(60, 40, 20, 0.28)); }
+    .a-first p { font-size: 28px; font-weight: 700; margin-top: -8px; }
+    .a-final { position: absolute; left: 960px; top: 500px; width: 0; height: 0; z-index: 9; }
+    .a-final > div { position: absolute; width: 1500px; left: -750px; top: -250px; text-align: center; }
+    .a-final svg { display: block; width: 330px; height: 330px; margin: 0 auto; filter: drop-shadow(0 22px 26px rgba(40, 20, 8, 0.5)); }
+    .a-final p { display: inline-block; margin-top: -4px; padding: 8px 34px 12px; border-radius: 18px; background: #1f5fd0; color: #fff; font-size: 76px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; box-shadow: 0 16px 34px rgba(20, 10, 5, 0.4); }
+    #a-count { position: absolute; right: 130px; top: 110px; height: 120px; padding: 0 48px; border-radius: 70px; background: #d2351f; color: #fff; z-index: 10; display: flex; align-items: center; gap: 18px; font: 900 76px/1 Nunito, sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 5px #fff, 0 20px 40px rgba(40, 10, 0, 0.45); transform-origin: 100% 0; }
+    #a-count small { font-size: 46px; font-weight: 800; }
+  </style>
+  <div id="root" data-composition-id="mess" data-width="1920" data-height="1080">
+    <div id="a-cam"><div id="a-in">
+      <div id="a-wall"></div>
+      <div id="a-menubar" data-layout-ignore></div>
+      <div id="a-dusk" data-layout-ignore></div>
+      <div id="a-firsts" data-layout-ignore></div>
+      <div id="a-pile" data-layout-ignore></div>
+      <h1 id="a-t1" class="a-title"><span>It</span> <span>starts</span> <span>with</span><br><span class="amber">one</span> <span class="amber">screenshot.</span></h1>
+      <h2 id="a-t2" class="a-title"><span>Then</span> <span class="amber">another.</span></h2>
+      <div id="a-finals" data-layout-ignore></div>
+      <div id="a-count" data-layout-ignore><span id="a-n">9</span><small>files</small></div>
+    </div></div>
+    <div id="a-dark" data-layout-ignore></div>
+    <h2 id="a-t3" class="a-title"><span>Where</span> <span>does</span> <span>it</span><br><span class="amber">all</span> <span class="amber">go?</span></h2>
+  </div>
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s), M = window.Mess, tl = gsap.timeline({ paused: true });
+      $("#a-wall").innerHTML = M.wallpaper("a"); $("#a-menubar").innerHTML = M.menubar;
+      const firsts = [["shot", "Screenshot 1.png", 810, 270, 0.5], ["shot", "Screenshot 2.png", 1130, 250, 2.0], ["pdf", "idk.pdf", 490, 260, 2.5], ["dir", "untitled folder", 1450, 230, 2.75], ["shot", "Screenshot 3.png", 180, 240, 3.0], ["zip", "asdf.zip", 1290, 800, 3.25], ["doc", "todo-old.docx", 330, 790, 3.375], ["vid", "IMG_0042.mov", 1500, 660, 3.5], ["shot", "Screenshot 3 (1).png", 70, 560, 3.625]];
+      $("#a-firsts").innerHTML = firsts.map(([t, n, x, y], i) => `<div class="a-first" id="a-f${i}" style="left:${x}px;top:${y}px">${M.svg(t, i)}<p>${n}</p></div>`).join("");
+      const pile = M.pile(); $("#a-pile").innerHTML = M.pileHTML(pile, "a-p");
+      const finals = [["final.fig", -5, -60, -30], ["final_v2.fig", 4, 70, 10], ["final_FINAL.fig", -3, -30, 50], ["final_FINAL_ok_this_one.fig", 3, 10, 90]];
+      $("#a-finals").innerHTML = finals.map(([n], i) => `<div class="a-final" id="a-x${i}"><div>${M.svg("fig", i)}<p>${n}</p></div></div>`).join("");
+
+      gsap.set("#a-dusk, #a-dark, #a-count, .m-file, .a-first, .a-final, #a-t2 span, #a-t3 span, #a-t1 span", { opacity: 0 });
+
+      const words = (sel, t, gap = 0.09) => tl.fromTo(`${sel} span`, { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.8)", stagger: gap }, t);
+      firsts.forEach((f, i) => {
+        tl.set(`#a-f${i}`, { opacity: 1 }, f[4]);
+        tl.fromTo(`#a-f${i}`, { scale: 0.2, rotation: -14 }, { scale: 1, rotation: (i * 37) % 9 - 4 * (i > 0), duration: 0.4, ease: "back.out(2.4)" }, f[4]);
+      });
+      words("#a-t1", 0.6);
+      tl.to("#a-t1 span", { opacity: 0, y: -40, duration: 0.14, ease: "power2.in" }, 1.86);
+      words("#a-t2", 2.05, 0.12);
+      tl.to("#a-t2 span", { opacity: 0, scale: 1.2, duration: 0.14, ease: "power2.in" }, 3.4);
+
+      // the landslide: slow at first, then all at once
+      pile.forEach((f, i) => {
+        const t = 3.3 + 2.95 * Math.pow(i / pile.length, 0.62);
+        tl.set(`#a-p${i}`, { opacity: 1 }, t);
+        tl.fromTo(`#a-p${i}`, { y: -f.y - 160, rotation: f.rot * 4 }, { y: 0, rotation: f.rot, duration: 0.26 + f.y / 5500, ease: "power1.in" }, t);
+      });
+      finals.forEach(([, rot, x, y], i) => {
+        const t = 3.94 + i * 0.5;
+        tl.set(`#a-x${i}`, { opacity: 1 }, t - 0.12);
+        tl.fromTo(`#a-x${i}`, { x, y, scale: 3.4, rotation: rot * 5 }, { x, y, scale: 1, rotation: rot, duration: 0.14, ease: "power3.in" }, t - 0.12);
+        tl.to(`#a-x${i}`, { scale: 1.07, duration: 0.06 }, t + 0.02).to(`#a-x${i}`, { scale: 1, duration: 0.16 }, t + 0.08);
+        M.shake(tl, "#a-cam", t, 9 + i * 5, 0.36);
+      });
+      tl.set("#a-count", { opacity: 1 }, 3.5);
+      tl.fromTo("#a-count", { scale: 0.2 }, { scale: 0.85, duration: 0.35, ease: "back.out(2.5)" }, 3.5);
+      const c = { n: 9 };
+      tl.to(c, { n: 248, duration: 2.55, ease: "power2.in", onUpdate: () => { $("#a-n").textContent = Math.round(c.n); } }, 3.9);
+      tl.to("#a-count", { scale: 1.3, duration: 2.5, ease: "power1.in" }, 3.95);
+      tl.to("#a-dusk", { opacity: 0.6, duration: 2.8, ease: "power1.in" }, 3.6);
+      M.shake(tl, "#a-cam", 5.9, 26, 0.56);
+      tl.fromTo("#a-cam", { scale: 1 }, { scale: 1.1, duration: 3, ease: "power2.in" }, 3.5);
+
+      // everything stops
+      tl.to("#a-dark", { opacity: 0.84, duration: 0.07, ease: "none" }, 6.5);
+      tl.to("#a-cam", { scale: 1.16, duration: 1.45, ease: "none" }, 6.5);
+      tl.fromTo("#a-t3 span", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.14, ease: "power2.out", stagger: 0.07 }, 6.62);
+      tl.to("#a-t3 span", { opacity: 0, duration: 0.1, ease: "none" }, 7.86);
+      tl.to("#a-dark", { opacity: 1, duration: 0.1, ease: "none" }, 7.86);
+      window.__timelines["mess"] = tl;
+    })();
+  </script>
+</template>

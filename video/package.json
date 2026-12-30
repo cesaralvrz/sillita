@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "npx --yes hyperframes@0.10.82 preview",
     "check": "npx --yes hyperframes@0.10.82 check",
-    "render": "npx --yes hyperframes@0.10.82 render . --fps 60 --quality delivery --output out/sillita-launch-16x9.mp4"
+    "render": "npx --yes hyperframes@0.10.82 render . --fps 60 --quality delivery --output out/sillita-launch-16x9.mp4",
+    "score": "node scripts/score.mjs && ffmpeg -v error -y -i assets/score.wav -b:a 256k assets/score.mp3 && rm assets/score.wav"
   }
 }

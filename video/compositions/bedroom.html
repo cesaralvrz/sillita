@@ -1,0 +1,205 @@
+<!-- Scene 2: the chair everybody has. 6.5 s -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #14100e; font-family: Inter, sans-serif; }
+    #root * { box-sizing: border-box; margin: 0; padding: 0; }
+    #b-room, #b-room > svg:first-child, #b-night { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #b-night { background: #0d0a12; z-index: 9; }
+    #b-lamp { position: absolute; left: 1120px; top: -20px; width: 300px; height: 230px; transform-origin: 50% 0; z-index: 4; }
+    .b-chair { position: absolute; left: 970px; top: 330px; width: 600px; height: 600px; z-index: 3; }
+    .b-chair #b-sq { position: absolute; inset: 0; transform-origin: 50% 94%; }
+    .b-chair svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    #b-shadow { position: absolute; left: 60px; top: 512px; width: 480px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 10, 0.75), rgba(20, 8, 10, 0)); }
+    .m-cloth { left: 1270px; top: 540px; z-index: 6; filter: drop-shadow(0 16px 16px rgba(10, 4, 10, 0.45)); }
+    .b-title { position: absolute; left: 130px; top: 270px; font: 900 132px/1.06 Nunito, sans-serif; letter-spacing: -0.035em; color: #fbeedb; z-index: 7; }
+    .b-title span { display: inline-block; }
+    .b-title .amber { color: #ffb765; }
+    #b-t1 { font-size: 112px; }
+    #b-t3 { top: 130px; }
+    #b-t3 .amber { font-size: 190px; }
+  </style>
+  <div id="root" data-composition-id="bedroom" data-width="1920" data-height="1080">
+    <div id="b-room">
+      <svg viewBox="0 0 1920 1080" aria-hidden="true" data-layout-ignore>
+        <defs>
+          <linearGradient id="b-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2440"/><stop offset="1" stop-color="#54384e"/></linearGradient>
+          <linearGradient id="b-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4030"/><stop offset="1" stop-color="#3d2220"/></linearGradient>
+          <radialGradient id="b-glow"><stop offset="0" stop-color="#ffc877" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9d4d" stop-opacity=".28"/><stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="b-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".62"/><stop offset="1" stop-color="#ffd08a" stop-opacity=".08"/></linearGradient>
+          <radialGradient id="b-pool"><stop offset="0" stop-color="#ffd48f" stop-opacity=".85"/><stop offset="1" stop-color="#ffb765" stop-opacity="0"/></radialGradient>
+          <linearGradient id="b-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17204a"/><stop offset="1" stop-color="#40508c"/></linearGradient>
+          <linearGradient id="b-duvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9cc4"/><stop offset="1" stop-color="#4c5684"/></linearGradient>
+          <filter id="b-soft"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <rect width="1920" height="830" fill="url(#b-wall)"/>
+        <g fill="#fff" opacity=".035"><rect x="80" width="60" height="830"/><rect x="240" width="60" height="830"/><rect x="400" width="60" height="830"/><rect x="560" width="60" height="830"/><rect x="720" width="60" height="830"/><rect x="880" width="60" height="830"/><rect x="1040" width="60" height="830"/><rect x="1200" width="60" height="830"/><rect x="1360" width="60" height="830"/><rect x="1520" width="60" height="830"/><rect x="1680" width="60" height="830"/><rect x="1840" width="60" height="830"/></g>
+        <rect y="830" width="1920" height="250" fill="url(#b-floor)"/>
+        <g stroke="#2c1716" stroke-width="3" opacity=".5"><path d="M0 880H1920M0 950H1920M0 1030H1920M300 830L200 1080M760 830L700 1080M1240 830L1240 1080M1680 830L1740 1080"/></g>
+        <rect y="806" width="1920" height="26" fill="#6b4a5c"/>
+        <!-- window -->
+        <rect x="1600" y="150" width="250" height="370" rx="14" fill="#e8d3bd"/><rect x="1616" y="166" width="218" height="338" rx="6" fill="url(#b-sky)"/>
+        <circle cx="1768" cy="246" r="38" fill="#fdf3d2"/><circle cx="1752" cy="236" r="34" fill="#1f2a5a"/>
+        <g fill="#fff"><circle cx="1650" cy="210" r="3"/><circle cx="1690" cy="300" r="2.5"/><circle cx="1660" cy="390" r="3"/><circle cx="1800" cy="350" r="3"/><circle cx="1712" cy="196" r="2"/><circle cx="1776" cy="440" r="2.5"/></g>
+        <path d="M1725 166V504M1616 335H1834" stroke="#e8d3bd" stroke-width="12"/><rect x="1580" y="514" width="290" height="24" rx="8" fill="#d6bda6"/>
+        <path d="M1560 120H1640C1650 300 1630 450 1590 610H1545C1560 440 1562 290 1560 120Z" fill="#b5524a"/><path d="M1820 120H1920V610H1870C1830 450 1812 300 1820 120Z" fill="#b5524a"/><rect x="1530" y="106" width="390" height="16" rx="8" fill="#e0a15a"/>
+        <!-- light -->
+        <circle cx="1270" cy="300" r="620" fill="url(#b-glow)"/>
+        <path d="M1190 170H1350L1660 900H880Z" fill="url(#b-cone)" filter="url(#b-soft)"/>
+        <ellipse cx="1270" cy="905" rx="500" ry="112" fill="#c8604a"/><ellipse cx="1270" cy="905" rx="430" ry="92" fill="none" stroke="#f3c890" stroke-width="10"/><ellipse cx="1270" cy="905" rx="330" ry="68" fill="#d9774f"/>
+        <ellipse cx="1270" cy="890" rx="470" ry="120" fill="url(#b-pool)"/>
+        <!-- bed -->
+        <path d="M0 760C90 690 230 690 330 740L600 800Q660 815 660 870V1010H0Z" fill="url(#b-duvet)"/><path d="M0 850C200 800 420 830 660 890V1010H0Z" fill="#59649a"/><path d="M60 742C140 790 300 780 420 762M180 830C300 880 480 850 640 900" stroke="#3f4978" stroke-width="6" fill="none" opacity=".6" stroke-linecap="round"/>
+        <path d="M-40 640Q110 600 220 660Q270 720 200 762Q60 800 -40 770Z" fill="#f1e2d3"/><path d="M20 700Q100 690 170 720" stroke="#cbb6a6" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="-10" y="1000" width="680" height="40" rx="10" fill="#7a4a34"/><rect x="610" y="1030" width="36" height="60" fill="#5e3627"/>
+      </svg>
+      <svg id="b-lamp" viewBox="0 0 300 230" aria-hidden="true" data-layout-ignore><path d="M150 0V96" stroke="#1d1420" stroke-width="7"/><circle cx="150" cy="190" r="30" fill="#fff4d2"/><path d="M112 92H188Q262 120 274 190H26Q38 120 112 92Z" fill="#e0a15a"/><path d="M26 190H274" stroke="#ffe7b8" stroke-width="8" stroke-linecap="round"/></svg>
+      <div class="b-chair">
+        <div id="b-shadow"></div>
+        <div id="b-sq">
+          <svg viewBox="0 0 600 600" aria-hidden="true" data-layout-ignore>
+            <defs>
+              <linearGradient id="bc-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBA357"/><stop offset="1" stop-color="#C27230"/></linearGradient>
+              <linearGradient id="bc-wood-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8682B"/><stop offset="1" stop-color="#8A471B"/></linearGradient>
+              <linearGradient id="bc-seat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6BE7A"/><stop offset="1" stop-color="#DC8D43"/></linearGradient>
+              <linearGradient id="bc-navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#425E96"/><stop offset="1" stop-color="#263A61"/></linearGradient>
+              <linearGradient id="bc-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8ECDA"/><stop offset="1" stop-color="#DEC6A4"/></linearGradient>
+              <linearGradient id="bc-slate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7896B8"/><stop offset="1" stop-color="#4B6686"/></linearGradient>
+              <linearGradient id="bc-olive" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#829259"/><stop offset="1" stop-color="#5D6B3C"/></linearGradient>
+              <linearGradient id="bc-terra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D46F4E"/><stop offset="1" stop-color="#A64629"/></linearGradient>
+              <linearGradient id="bc-mustard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8BD44"/><stop offset="1" stop-color="#D88A18"/></linearGradient>
+            </defs>
+            <!-- Illustrated 2D Wooden Chair (always visible base) -->
+            <g id="b-c0">
+              <!-- Back legs & crossbars -->
+              <rect x="208" y="370" width="38" height="145" rx="19" fill="url(#bc-wood-dark)" transform="rotate(6 227 440)"/>
+              <rect x="404" y="370" width="38" height="148" rx="19" fill="url(#bc-wood-dark)" transform="rotate(-5 423 440)"/>
+              <rect x="220" y="438" width="196" height="24" rx="12" fill="url(#bc-wood-dark)"/>
+              <rect x="166" y="454" width="74" height="22" rx="11" fill="#A05623" transform="rotate(-14 200 465)"/>
+              <rect x="360" y="456" width="74" height="22" rx="11" fill="#A05623" transform="rotate(14 396 467)"/>
+              <!-- Backrest spindles -->
+              <rect x="222" y="210" width="28" height="132" rx="14" fill="url(#bc-wood-dark)"/>
+              <rect x="274" y="206" width="24" height="136" rx="12" fill="url(#bc-wood)"/>
+              <rect x="322" y="206" width="24" height="136" rx="12" fill="url(#bc-wood)"/>
+              <rect x="372" y="210" width="28" height="132" rx="14" fill="url(#bc-wood-dark)"/>
+              <!-- Backrest top rail -->
+              <path d="M196 184 C196 142 252 132 310 132 C368 132 424 142 424 184 C424 218 408 232 372 230 C338 228 282 228 248 230 C212 232 196 218 196 184 Z" fill="url(#bc-wood)"/>
+              <path d="M214 166 C236 148 274 144 310 144 C346 144 384 148 406 166 C380 158 346 156 310 156 C274 156 240 158 214 166 Z" fill="#F8C889" opacity=".55"/>
+              <!-- Front legs -->
+              <rect x="148" y="380" width="44" height="162" rx="22" fill="url(#bc-wood)" transform="rotate(10 170 460)"/>
+              <rect x="348" y="384" width="44" height="170" rx="22" fill="url(#bc-wood)" transform="rotate(-6 370 468)"/>
+              <!-- Seat -->
+              <path d="M138 358 C138 332 184 318 300 318 C416 318 446 334 446 360 L446 382 C446 402 414 414 300 414 C186 414 138 402 138 380 Z" fill="url(#bc-wood)"/>
+              <path d="M142 356 C142 332 188 318 300 318 C412 318 442 332 442 356 C442 376 408 388 300 388 C192 388 142 376 142 356 Z" fill="url(#bc-seat)"/>
+            </g>
+
+            <!-- Stage 1: Light (single folded navy hoodie) -->
+            <g id="b-c1">
+              <ellipse cx="294" cy="356" rx="116" ry="20" fill="#9E5620" opacity=".28"/>
+              <path d="M180 326 C180 296 218 282 294 282 C370 282 406 296 406 326 L408 346 C408 364 374 374 294 374 C214 374 178 364 178 346 Z" fill="url(#bc-navy)"/>
+              <path d="M184 334 C214 350 256 356 294 356 C332 356 374 350 404 334" fill="none" stroke="#1E2F50" stroke-width="5" stroke-linecap="round"/>
+              <path d="M236 292 C248 264 272 256 294 256 C316 256 340 264 352 292 C334 304 316 308 294 308 C272 308 254 304 236 292 Z" fill="#46649E"/>
+              <path d="M276 296 C268 318 260 332 252 346 M312 296 C318 320 324 334 328 348" fill="none" stroke="#F4E7CF" stroke-width="6.5" stroke-linecap="round"/>
+              <circle cx="252" cy="348" r="5.5" fill="#E8D4B4"/>
+              <circle cx="328" cy="350" r="5.5" fill="#E8D4B4"/>
+            </g>
+
+            <!-- Stage 2: Medium (blanket on backrest, olive + cream + navy hoodie + mustard beanie) -->
+            <g id="b-c2">
+              <!-- Cream blanket draped over backrest -->
+              <path d="M332 128 C354 122 396 126 414 148 C422 182 418 242 412 288 C392 296 362 296 344 286 C348 232 346 176 332 128 Z" fill="url(#bc-cream)"/>
+              <path d="M372 134 C380 184 378 234 372 284" fill="none" stroke="#D1B793" stroke-width="5" stroke-linecap="round"/>
+              <!-- Olive bottom sweater -->
+              <rect x="206" y="330" width="186" height="44" rx="22" fill="url(#bc-olive)"/>
+              <!-- Cream folded sweater -->
+              <rect x="218" y="294" width="178" height="48" rx="24" fill="url(#bc-cream)"/>
+              <!-- Navy draped hoodie -->
+              <path d="M168 310 C172 268 220 248 294 252 C368 256 412 276 416 320 C416 338 400 344 388 336 C362 308 320 296 270 302 C236 306 226 332 216 364 C194 374 166 362 164 338 Z" fill="url(#bc-navy)"/>
+              <path d="M214 306 C206 330 200 348 196 364" fill="none" stroke="#F4E7CF" stroke-width="6.5" stroke-linecap="round"/>
+              <circle cx="196" cy="366" r="6" fill="#E8D4B4"/>
+              <!-- Mustard beanie -->
+              <circle cx="318" cy="212" r="16" fill="#F8BD44"/>
+              <path d="M242 260 C244 222 272 210 304 214 C336 218 358 238 356 270 Z" fill="url(#bc-mustard)"/>
+              <rect x="234" y="248" width="128" height="32" rx="16" fill="#F8BD44" transform="rotate(8 298 264)"/>
+              <path d="M256 250 L252 276 M278 252 L274 278 M300 254 L296 280 M322 257 L318 283 M342 260 L338 286" stroke="#C97E14" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Stage 3: Overflow (towering illustrated pile matching the 3D chair!) -->
+            <g id="b-c3">
+              <!-- Cream blanket over backrest -->
+              <path d="M352 152 C378 148 416 156 426 184 C430 226 426 278 420 318 C398 324 374 322 358 312 C362 254 362 198 352 152 Z" fill="url(#bc-cream)"/>
+              <!-- Olive pants with dangling leg over front seat edge -->
+              <rect x="166" y="330" width="234" height="42" rx="20" fill="url(#bc-olive)"/>
+              <path d="M180 352 L248 356 L236 446 C224 452 192 450 176 442 Z" fill="url(#bc-olive)"/>
+              <rect x="172" y="424" width="68" height="22" rx="8" fill="#6B7A47" transform="rotate(3 206 435)"/>
+              <!-- Chunky cream knit -->
+              <rect x="176" y="294" width="222" height="46" rx="23" fill="url(#bc-cream)"/>
+              <!-- Navy hoodie with drawstrings -->
+              <path d="M174 260 C176 232 214 220 288 222 C360 224 394 238 396 266 C398 292 368 304 288 304 C208 304 172 292 174 260 Z" fill="url(#bc-navy)"/>
+              <path d="M236 254 C232 278 228 296 226 312 M268 256 C268 282 268 300 270 316" fill="none" stroke="#F4E7CF" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="226" cy="314" r="5" fill="#E8D4B4"/>
+              <circle cx="270" cy="318" r="5" fill="#E8D4B4"/>
+              <!-- Terracotta scarf draping down the right side -->
+              <path d="M220 218 C276 204 342 212 378 242 C402 264 416 316 432 366 L386 380 C372 330 362 288 342 268 C312 240 264 242 218 244 Z" fill="url(#bc-terra)"/>
+              <path d="M390 380 L394 398 M402 376 L408 394 M414 372 L420 390 M426 368 L434 386" stroke="#A64629" stroke-width="5" stroke-linecap="round"/>
+              <!-- Stacked cream + tan + slate-blue + cream knit sweaters -->
+              <rect x="194" y="182" width="194" height="42" rx="21" fill="url(#bc-cream)"/>
+              <rect x="184" y="148" width="198" height="40" rx="20" fill="#DFC39F" transform="rotate(-4 283 168)"/>
+              <rect x="206" y="114" width="176" height="40" rx="20" fill="url(#bc-slate)"/>
+              <rect x="220" y="84" width="152" height="36" rx="18" fill="url(#bc-cream)"/>
+              <!-- Mustard beanie perched tilted on top -->
+              <g transform="rotate(14 316 74)">
+                <circle cx="322" cy="24" r="15" fill="#F8BD44"/>
+                <path d="M262 84 C264 46 288 32 318 32 C348 32 372 46 374 84 Z" fill="url(#bc-mustard)"/>
+                <rect x="252" y="72" width="132" height="30" rx="15" fill="#F8BD44"/>
+                <path d="M274 76 V98 M296 76 V98 M318 76 V98 M340 76 V98 M362 76 V98" stroke="#C97E14" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div id="b-clothes" data-layout-ignore></div>
+      <h2 id="b-t1" class="b-title"><span>In</span> <span>your</span> <span>bedroom,</span><br><span class="amber">there's</span> <span class="amber">a</span> <span class="amber">chair.</span></h2>
+      <h2 id="b-t2" class="b-title"><span>You</span> <span>know</span><br><span class="amber">the</span> <span class="amber">one.</span></h2>
+      <h2 id="b-t3" class="b-title"><span>Not dirty.</span><br><span>Not clean.</span><br><span class="amber">Chair.</span></h2>
+    </div>
+    <div id="b-night" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s), M = window.Mess, tl = gsap.timeline({ paused: true });
+      // [garment, size, lands at, from x, from y, spin, landing x, landing y, sits there until the pile grows]
+      const throws = [["hoodie", 0.75, 2.5, -1500, -260, -420, -14, 52, 2.5], ["knit", 0.8, 3.0, 900, -500, 380, -14, 6, 3.5], ["sweater", 0.8, 3.25, -1450, 100, -500, -10, -34, 3.5], ["hoodie", 0.7, 3.5, 950, 0, 400, 0, 20, 3.5], ["scarf", 0.625, 3.75, -1400, -420, -600, 29, 80, 4.5], ["knit", 0.625, 4.0, 900, -300, 520, -20, -20, 4.5], ["sweater", 0.625, 4.25, -1500, -100, -400, -4, -60, 4.5], ["beanie", 0.625, 4.5, 60, -900, 720, 30, -124, 4.5]];
+      $("#b-clothes").innerHTML = throws.map((g, i) => M.garment(g[0], `b-g${i}`, g[1])).join("");
+      gsap.set("#b-c1, #b-c2, #b-c3, .m-cloth, .b-title span", { opacity: 0 });
+
+      // the lamp flickers on
+      [[0.25, 0.3], [0.31, 0.9], [0.4, 0.12], [0.48, 0]].forEach(([t, o]) => tl.to("#b-night", { opacity: o, duration: 0.03, ease: "none" }, t));
+      tl.fromTo("#b-lamp", { rotation: 7 }, { rotation: -5, duration: 0.8, ease: "sine.inOut" }, 0.25).to("#b-lamp", { rotation: 3, duration: 0.9, ease: "sine.inOut" }, 1.05).to("#b-lamp", { rotation: 0, duration: 1, ease: "sine.inOut" }, 1.95);
+      tl.fromTo("#b-room", { scale: 1.09, transformOrigin: "66% 60%" }, { scale: 1, duration: 4.3, ease: "power1.out" }, 0.25);
+      const words = (sel, t, gap) => tl.fromTo(`${sel} span`, { opacity: 0, y: 50, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.7)", stagger: gap }, t);
+      const out = (sel, t) => tl.to(`${sel} span`, { opacity: 0, y: -30, duration: 0.12, ease: "power2.in" }, t);
+      words("#b-t1", 0.55, 0.11); out("#b-t1", 2.3);
+      words("#b-t2", 2.5, 0.12); out("#b-t2", 4.2);
+      [4.5, 5.0, 5.5].forEach((t, i) => tl.fromTo(`#b-t3 span:nth-of-type(${i + 1})`, { opacity: 0, scale: i === 2 ? 2.2 : 1.3, transformOrigin: "0% 60%" }, { opacity: 1, scale: 1, duration: 0.16, ease: "power3.in" }, t - 0.12));
+
+      throws.forEach(([, , t, x, y, spin, lx, ly], i) => {
+        const d = 0.5, s = t - d, g = `#b-g${i}`;
+        tl.set(g, { opacity: 1, scale: 1 }, s);
+        tl.fromTo(g, { x, rotation: spin }, { x: lx, rotation: 0, duration: d, ease: "power1.in" }, s);
+        tl.fromTo(g, { y: y - 200 }, { y: ly, duration: d, ease: "back.in(1.6)" }, s);
+        // Merge cleanly into the chair pile on impact
+        tl.to(g, { opacity: 0, scale: 0.72, duration: 0.08, ease: "power2.in" }, t - 0.03);
+      });
+      const swap = (a, b, t) => {
+        tl.set(b, { opacity: 1 }, t);
+        if (a !== "#b-c0") tl.set(a, { opacity: 0 }, t + 0.02);
+      };
+      swap("#b-c0", "#b-c1", 2.5); swap("#b-c1", "#b-c2", 3.5); swap("#b-c2", "#b-c3", 4.5);
+      [[2.5, 1], [3.0, 0.7], [3.5, 1.2], [4.0, 0.7], [4.5, 1.6]].forEach(([t, k]) => M.squash(tl, "#b-sq", t, k));
+      // too much: it leans, and just about holds
+      [[5.02, 5], [5.27, -4], [5.52, 3], [5.77, -1.5], [6.0, 0]].forEach(([t, r]) => tl.to("#b-sq", { rotation: r, duration: 0.24, ease: "sine.inOut" }, t));
+      tl.to("#b-night", { opacity: 1, duration: 0.03, ease: "none" }, 6.32);
+      window.__timelines["bedroom"] = tl;
+    })();
+  </script>
+</template>
