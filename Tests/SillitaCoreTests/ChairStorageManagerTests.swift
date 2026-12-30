@@ -125,6 +125,19 @@ import Testing
         #expect(box.makeManager().items.isEmpty)
     }
 
+    @Test func reportsMissingItemsInTheGivenLanguage() {
+        func message(_ language: ResolvedLanguage) -> String? {
+            do {
+                try manager.restoreToDesktop([makeItem("a.txt")], language: language)
+                return nil
+            } catch {
+                return error.localizedDescription(for: language)
+            }
+        }
+        #expect(message(.english) == "a.txt: no longer on the chair.")
+        #expect(message(.spanish) == "a.txt: ya no está en la silla.")
+    }
+
     @Test func failedTrashKeepsItem() throws {
         manager.trashFile = { _ in throw CocoaError(.fileWriteNoPermission) }
         let added = manager.addItems(from: [try box.file("a.txt")])
@@ -166,7 +179,8 @@ import Testing
         let before = manager.items
         try box.file("Documentos/a.pdf", "existente", in: box.destination)
 
-        var plan = LocalOrganizer.buildPlan(for: manager.items, destinationRoot: box.destination)
+        var plan = LocalOrganizer.buildPlan(
+            for: manager.items, destinationRoot: box.destination, language: .spanish)
         plan.groups.append(OrganizationGroup(folderName: "Vacía", items: []))
         let result = try manager.executeOrganizationPlan(plan)
 
@@ -216,7 +230,8 @@ import Testing
         let destination = try #require(result.movedPairs.first).to
         #expect(destination.path.hasPrefix(box.destination.path + "/"))
         #expect(destination.deletingLastPathComponent().deletingLastPathComponent().path == box.destination.path)
-        #expect(FileSystemSupport.sanitizedFolderName("..") == "Otros")
+        #expect(FileSystemSupport.sanitizedFolderName("..", language: .english) == "Other")
+        #expect(FileSystemSupport.sanitizedFolderName("..", language: .spanish) == "Otros")
         #expect(FileSystemSupport.sanitizedFolderName(" Facturas 2025 ") == "Facturas 2025")
     }
 

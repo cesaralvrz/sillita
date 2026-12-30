@@ -9,7 +9,7 @@ enum MainTab: Sendable {
     case overview, files, organize, settings
 }
 
-/// What the "Deshacer" button of the current toast does.
+/// What the "Undo" button of the current toast does.
 enum ToastUndo {
     case organization
     /// Puts items that were just collected back where they came from.
@@ -75,6 +75,14 @@ final class AppState {
         }
     }
 
+    // MARK: - Language
+
+    /// Language of the interface. Views that read it update when the user changes it.
+    var language: ResolvedLanguage { settings.resolvedLanguage }
+
+    /// Picks the text for the current language.
+    func text(_ english: String, _ spanish: String) -> String { language.text(english, spanish) }
+
     // MARK: - Navigation
 
     func open(_ tab: MainTab) {
@@ -99,13 +107,17 @@ final class AppState {
         guard !urls.isEmpty else { return }
         let added = storage.addItems(from: urls, moveFiles: moveFiles)
         guard !added.isEmpty else {
-            showToast("No se pudo poner en la silla")
+            showToast(text("Couldn't put it on the chair", "No se pudo poner en la silla"))
             return
         }
         celebrate()
         let message = added.count == urls.count
-            ? (added.count == 1 ? "1 archivo añadido" : "\(added.count) archivos añadidos")
-            : "Solo se pudieron añadir \(added.count) de \(urls.count)"
+            ? (added.count == 1
+                ? text("1 file added", "1 archivo añadido")
+                : text("\(added.count) files added", "\(added.count) archivos añadidos"))
+            : text(
+                "Only \(added.count) of \(urls.count) could be added",
+                "Solo se pudieron añadir \(added.count) de \(urls.count)")
         showToast(message, undo: moveFiles && canUndo ? .restore(added) : nil)
     }
 
@@ -113,16 +125,19 @@ final class AppState {
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: storage.desktopDirectory.path)
         } catch {
-            showToast("Sillita no tiene permiso para leer el Escritorio")
+            showToast(text(
+                "Sillita isn't allowed to read the Desktop", "Sillita no tiene permiso para leer el Escritorio"))
             return
         }
         let added = storage.sweepDesktop()
         guard !added.isEmpty else {
-            showToast("No hay nada que recoger en el Escritorio")
+            showToast(text("There's nothing to collect on the Desktop", "No hay nada que recoger en el Escritorio"))
             return
         }
         celebrate()
-        showToast("\(fileCount(added.count)) del Escritorio a la silla", undo: .restore(added))
+        let files = fileCount(added.count, language)
+        showToast(text(
+            "\(files) from the Desktop to the chair", "\(files) del Escritorio a la silla"), undo: .restore(added))
     }
 
     private func capture(_ urls: [URL]) {
@@ -142,24 +157,30 @@ final class AppState {
         do {
             // Restored files may land on the Desktop: tell the watcher, even after a failure.
             defer { watcher.acknowledgeCurrentContents() }
-            try storage.restoreToDesktop(items)
-            showToast(items.count == 1 ? "Archivo devuelto a su sitio" : "\(items.count) archivos devueltos a su sitio")
+            try storage.restoreToDesktop(items, language: language)
+            showToast(items.count == 1
+                ? text("File put back in its place", "Archivo devuelto a su sitio")
+                : text(
+                    "\(items.count) files put back in their place", "\(items.count) archivos devueltos a su sitio"))
         } catch {
-            showToast(error.localizedDescription)
+            showToast(error.localizedDescription(for: language))
         }
     }
 
     func trash(_ items: [SillitaItem]) {
         do {
-            try storage.moveToTrash(items)
-            showToast("\(fileCount(items.count)) en la papelera")
+            try storage.moveToTrash(items, language: language)
+            let files = fileCount(items.count, language)
+            showToast(text("\(files) moved to the Trash", "\(files) en la papelera"))
         } catch {
-            showToast(error.localizedDescription)
+            showToast(error.localizedDescription(for: language))
         }
     }
 
     func openFile(_ item: SillitaItem) {
-        if !NSWorkspace.shared.open(item.url) { showToast("No se pudo abrir «\(item.name)»") }
+        if !NSWorkspace.shared.open(item.url) {
+            showToast(text("Couldn't open “\(item.name)”", "No se pudo abrir «\(item.name)»"))
+        }
     }
 
     func revealInFinder(_ items: [SillitaItem]) {
@@ -192,19 +213,22 @@ final class AppState {
         do {
             // The destination may be the Desktop itself.
             defer { watcher.acknowledgeCurrentContents() }
-            let result = try storage.executeOrganizationPlan(plan)
+            let result = try storage.executeOrganizationPlan(plan, language: language)
             guard result.movedCount > 0 else {
-                showToast(result.errors.first ?? "No había nada que organizar")
+                showToast(result.errors.first ?? text("There was nothing to organize", "No había nada que organizar"))
                 return false
             }
             lastOrganizationResult = result
             var message = result.movedCount == 1
-                ? "1 archivo organizado" : "\(result.movedCount) archivos organizados"
-            if !result.errors.isEmpty { message += " · \(result.errors.count) con errores" }
+                ? text("1 file organized", "1 archivo organizado")
+                : text("\(result.movedCount) files organized", "\(result.movedCount) archivos organizados")
+            if !result.errors.isEmpty {
+                message += text(" · \(result.errors.count) with errors", " · \(result.errors.count) con errores")
+            }
             showToast(message, undo: .organization)
             return true
         } catch {
-            showToast(error.localizedDescription)
+            showToast(error.localizedDescription(for: language))
             return false
         }
     }
@@ -216,9 +240,9 @@ final class AppState {
             try storage.undoOrganization(result)
             lastOrganizationResult = nil
             dropPulse += 1
-            showToast("Todo ha vuelto a la silla")
+            showToast(text("Everything is back on the chair", "Todo ha vuelto a la silla"))
         } catch {
-            showToast(error.localizedDescription)
+            showToast(error.localizedDescription(for: language))
         }
     }
 

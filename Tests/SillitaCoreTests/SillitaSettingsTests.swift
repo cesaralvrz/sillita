@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import os
 import Testing
 @testable import SillitaCore
 
@@ -16,6 +18,8 @@ import Testing
     @Test func defaultValues() throws {
         try withDefaults { defaults in
             let settings = SillitaSettings(defaults: defaults)
+            #expect(settings.appLanguage == .system)
+            #expect(settings.resolvedLanguage == .resolve(preference: .system))
             #expect(settings.captureMode == .manual)
             #expect(settings.chairPositionX == nil)
             #expect(settings.chairPositionY == nil)
@@ -34,6 +38,7 @@ import Testing
     @Test func persistsEveryValue() throws {
         try withDefaults { defaults in
             let settings = SillitaSettings(defaults: defaults)
+            settings.appLanguage = .spanish
             settings.captureMode = .autoDesktop
             settings.chairPositionX = 0
             settings.chairPositionY = -42.5
@@ -48,6 +53,8 @@ import Testing
             settings.soundEffectsEnabled = false
 
             let reloaded = SillitaSettings(defaults: defaults)
+            #expect(reloaded.appLanguage == .spanish)
+            #expect(reloaded.resolvedLanguage == .spanish)
             #expect(reloaded.captureMode == .autoDesktop)
             #expect(reloaded.chairPositionX == 0)
             #expect(reloaded.chairPositionY == -42.5)
@@ -63,6 +70,21 @@ import Testing
 
             reloaded.chairPositionX = nil
             #expect(SillitaSettings(defaults: defaults).chairPositionX == nil)
+        }
+    }
+
+    @Test func languageChangesAreObservable() throws {
+        try withDefaults { defaults in
+            let settings = SillitaSettings(defaults: defaults)
+            settings.appLanguage = .english
+            let changed = OSAllocatedUnfairLock(initialState: false)
+            let before = withObservationTracking { settings.resolvedLanguage } onChange: {
+                changed.withLock { $0 = true }
+            }
+            settings.appLanguage = .spanish
+            #expect(before == .english)
+            #expect(changed.withLock { $0 })
+            #expect(settings.resolvedLanguage == .spanish)
         }
     }
 

@@ -2,21 +2,24 @@ import Foundation
 import Observation
 
 /// How files get onto the chair.
-public enum CaptureMode: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum CaptureMode: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     case manual, autoDesktop
 
     public var id: String { rawValue }
 
-    public var displayName: String {
+    public func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .manual: "Arrastrar manualmente a la silla"
-        case .autoDesktop: "Capturar automáticamente lo que llegue al Escritorio"
+        case .manual: language.text("Drag files to the chair manually", "Arrastrar manualmente a la silla")
+        case .autoDesktop:
+            language.text(
+                "Automatically capture whatever lands on the Desktop",
+                "Capturar automáticamente lo que llegue al Escritorio")
         }
     }
 }
 
 /// On-screen size of the chair.
-public enum ChairSize: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum ChairSize: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     case small, medium, large
 
     public var id: String { rawValue }
@@ -30,17 +33,17 @@ public enum ChairSize: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    public var displayName: String {
+    public func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .small: "Pequeña"
-        case .medium: "Mediana"
-        case .large: "Grande"
+        case .small: language.text("Small", "Pequeña")
+        case .medium: language.text("Medium", "Mediana")
+        case .large: language.text("Large", "Grande")
         }
     }
 }
 
 /// Where the chair window sits relative to other windows.
-public enum WindowLevelPreference: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum WindowLevelPreference: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     /// Stays on the desktop, below regular windows.
     case desktop
     /// Floats above other windows.
@@ -48,24 +51,24 @@ public enum WindowLevelPreference: String, CaseIterable, Codable, Identifiable, 
 
     public var id: String { rawValue }
 
-    public var displayName: String {
+    public func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .desktop: "En el escritorio"
-        case .floating: "Siempre visible"
+        case .desktop: language.text("On the desktop", "En el escritorio")
+        case .floating: language.text("Always visible", "Siempre visible")
         }
     }
 }
 
 /// How Sillita talks to Claude.
-public enum ClaudeBackend: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum ClaudeBackend: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     case cli, api
 
     public var id: String { rawValue }
 
-    public var displayName: String {
+    public func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .cli: "Claude CLI local"
-        case .api: "API Key de Anthropic"
+        case .cli: language.text("Local Claude CLI", "Claude CLI local")
+        case .api: language.text("Anthropic API key", "API Key de Anthropic")
         }
     }
 }
@@ -77,6 +80,9 @@ public final class SillitaSettings {
     public static let defaultDestinationPath = "~/Documents/Sillita"
     public static let defaultClaudeModel = "claude-sonnet-5-5"
 
+    public var appLanguage: AppLanguagePreference {
+        didSet { defaults.set(appLanguage.rawValue, forKey: AppLanguagePreference.defaultsKey) }
+    }
     public var captureMode: CaptureMode {
         didSet { defaults.set(captureMode.rawValue, forKey: Key.captureMode) }
     }
@@ -117,6 +123,9 @@ public final class SillitaSettings {
         didSet { defaults.set(soundEffectsEnabled, forKey: Key.soundEffectsEnabled) }
     }
 
+    /// Language to show the interface in. Observable: it changes with ``appLanguage``.
+    public var resolvedLanguage: ResolvedLanguage { .resolve(preference: appLanguage) }
+
     /// ``organizationDestinationPath`` with `~` expanded. A blank path means the default.
     public var organizationDestinationURL: URL {
         let trimmed = organizationDestinationPath.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -136,6 +145,7 @@ public final class SillitaSettings {
         }
 
         self.defaults = defaults
+        appLanguage = value(AppLanguagePreference.defaultsKey, or: .system)
         captureMode = value(Key.captureMode, or: .manual)
         chairPositionX = defaults.object(forKey: Key.chairPositionX) as? Double
         chairPositionY = defaults.object(forKey: Key.chairPositionY) as? Double

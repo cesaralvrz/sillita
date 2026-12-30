@@ -2,23 +2,23 @@ import Foundation
 import UniformTypeIdentifiers
 
 /// Broad kind of a file, used for icons and for local organization.
-public enum FileCategory: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum FileCategory: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     case screenshots, images, documents, videos, audio, folders, archives, code, other
 
     public var id: String { rawValue }
 
-    /// Spanish name, also used as the destination folder name.
-    public var displayName: String {
+    /// Also used as the destination folder name.
+    public func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .screenshots: "Capturas"
-        case .images: "Imágenes"
-        case .documents: "Documentos"
-        case .videos: "Vídeos"
+        case .screenshots: language.text("Screenshots", "Capturas")
+        case .images: language.text("Images", "Imágenes")
+        case .documents: language.text("Documents", "Documentos")
+        case .videos: language.text("Videos", "Vídeos")
         case .audio: "Audio"
-        case .folders: "Carpetas"
-        case .archives: "Comprimidos"
-        case .code: "Código"
-        case .other: "Otros"
+        case .folders: language.text("Folders", "Carpetas")
+        case .archives: language.text("Archives", "Comprimidos")
+        case .code: language.text("Code", "Código")
+        case .other: language.text("Other", "Otros")
         }
     }
 

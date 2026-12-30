@@ -23,7 +23,6 @@ final class ChairPanelController: NSObject {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none
-        panel.title = "Silla"
         panel.contentView = view
 
         view.onClick = { [weak state] in state?.open(.overview) }
@@ -31,6 +30,9 @@ final class ChairPanelController: NSObject {
         view.onDragEnd = { [weak self] in self?.savePosition() }
 
         let settings = state.settings
+        trackChanges({ settings.resolvedLanguage }) { [weak self] in
+            self?.panel.title = $0.text("Chair", "Silla")
+        }
         trackChanges({ settings.chairSize }) { [weak self] in self?.resize(to: $0.dimension) }
         trackChanges({ settings.chairPositionX == nil || settings.chairPositionY == nil }) { [weak self] isDefault in
             if isDefault { self?.placeAtDefaultPosition() }
@@ -158,10 +160,10 @@ private final class ChairPanelView: FileDropHostView {
         onTargetedChange = { interaction.isDropTargeted = $0 }
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityLabel("Silla de Sillita")
     }
 
-    override func accessibilityValue() -> Any? { state.map { fileCount($0.storage.items.count) } }
+    override func accessibilityLabel() -> String? { state?.text("Sillita chair", "Silla de Sillita") }
+    override func accessibilityValue() -> Any? { state.map { fileCount($0.storage.items.count, $0.language) } }
     override func accessibilityPerformPress() -> Bool { onClick(); return true }
 
     private var chairRect: NSRect {

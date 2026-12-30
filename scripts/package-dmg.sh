@@ -9,7 +9,7 @@ APP_BUNDLE="$DIST_DIR/${APP_NAME}.app"
 DMG_STAGING="$DIST_DIR/dmg-staging"
 DMG_PATH="$DIST_DIR/${APP_NAME}-${VERSION}.dmg"
 
-if [[ ! -d "$APP_BUNDLE" ]]; then
+if [[ "${1:-}" != "--skip-build" ]] || [[ ! -d "$APP_BUNDLE" ]]; then
   "$ROOT_DIR/scripts/build-app.sh"
 fi
 

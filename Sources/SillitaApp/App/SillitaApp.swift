@@ -26,7 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let icon = AssetLoader.image(named: "AppIcon_1024") {
             NSApp.applicationIconImage = icon
         }
-        NSApp.mainMenu = MainMenu.make(state: state)
+        trackChanges({ [state] in state.language }) { [state] _ in
+            NSApp.mainMenu = MainMenu.make(state: state)
+        }
 
         let chair = ChairPanelController(state: state)
         let window = SillitaWindowController(state: state)

@@ -1,10 +1,13 @@
 import Foundation
+import SillitaCore
 
 struct CLIInvocation: Sendable, Equatable {
     var executablePath: String
     var arguments: [String]
     var environment: [String: String]
     var timeout: TimeInterval
+    /// Language of the error messages.
+    var language = ResolvedLanguage.current
 }
 
 struct CLIOutput: Sendable, Equatable {
@@ -106,9 +109,11 @@ private final class ProcessExecution: @unchecked Sendable {
             return
         }
         let timeout = invocation.timeout
+        let timeoutMessage = invocation.language.text(
+            "no response after \(Int(timeout)) seconds", "no respondió en \(Int(timeout)) segundos")
         queue.asyncAfter(deadline: .now() + timeout) { [weak self] in
             self?.stop(throwing: ClaudeOrganizerError.processFailed(
-                ProcessRunner.timeoutExitCode, "no respondió en \(Int(timeout)) segundos"))
+                ProcessRunner.timeoutExitCode, timeoutMessage))
         }
     }
 

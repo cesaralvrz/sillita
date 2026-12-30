@@ -18,7 +18,7 @@ struct OrganizeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Recoger ✨").font(SillitaTheme.headline)
+                        Text(state.text("Tidy up ✨", "Recoger ✨")).font(SillitaTheme.headline)
                         Text(subtitle)
                             .font(SillitaTheme.body)
                             .foregroundStyle(SillitaTheme.secondaryInk)
@@ -46,18 +46,19 @@ struct OrganizeView: View {
 
     private var subtitle: String {
         switch state.storage.items.count {
-        case 0: "No hay nada que organizar ahora mismo."
-        case 1: "Organiza el archivo de la silla."
-        case let count: "Organiza los \(count) archivos de la silla."
+        case 0: state.text("There's nothing to organize right now.", "No hay nada que organizar ahora mismo.")
+        case 1: state.text("Organize the file on the chair.", "Organiza el archivo de la silla.")
+        case let count: state.text(
+            "Organize the \(count) files on the chair.", "Organiza los \(count) archivos de la silla.")
         }
     }
 
     // MARK: - Claude
 
     private var modePicker: some View {
-        Picker("Modo", selection: $mode) {
-            Text("Rápida (local)").tag(Mode.local)
-            Text("Con Claude ✨").tag(Mode.claude)
+        Picker(state.text("Mode", "Modo"), selection: $mode) {
+            Text(state.text("Quick (local)", "Rápida (local)")).tag(Mode.local)
+            Text(state.text("With Claude ✨", "Con Claude ✨")).tag(Mode.claude)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -68,18 +69,24 @@ struct OrganizeView: View {
     private var claudeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField(
-                "Instrucción opcional (ej: separa trabajo de personal)", text: $instruction, axis: .vertical)
+                state.text(
+                    "Optional instruction (e.g. separate work from personal)",
+                    "Instrucción opcional (ej: separa trabajo de personal)"),
+                text: $instruction, axis: .vertical)
                 .lineLimit(1...3)
                 .warmField()
                 .disabled(isGenerating)
             HStack(spacing: 10) {
-                Button(plan == nil ? "Generar plan con Claude" : "Volver a generar") { generateClaudePlan() }
+                Button(plan == nil
+                    ? state.text("Generate plan with Claude", "Generar plan con Claude")
+                    : state.text("Generate again", "Volver a generar")
+                ) { generateClaudePlan() }
                     .buttonStyle(.sillitaPrimary)
                     .controlSize(.small)
                     .disabled(isGenerating || state.storage.items.isEmpty)
                 if isGenerating {
                     ProgressView().controlSize(.small)
-                    Text("Claude está mirando la silla…")
+                    Text(state.text("Claude is looking at the chair…", "Claude está mirando la silla…"))
                         .font(SillitaTheme.caption)
                         .foregroundStyle(SillitaTheme.secondaryInk)
                 }
@@ -89,14 +96,17 @@ struct OrganizeView: View {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(SillitaTheme.accent)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(claudeError).font(SillitaTheme.body).textSelection(.enabled)
-                        Button("Usar organización rápida") { mode = .local }.buttonStyle(.sillitaLink)
+                        Button(state.text(
+                            "Use quick organization", "Usar organización rápida")) { mode = .local }.buttonStyle(.sillitaLink)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(12)
                 .warmCard()
             } else if plan == nil, !isGenerating {
-                Text("Claude recibirá la lista de archivos de la silla. Nada se mueve hasta que pulses «Organizar».")
+                Text(state.text(
+                    "Claude will receive the list of files on the chair. Nothing moves until you click “Organize”.",
+                    "Claude recibirá la lista de archivos de la silla. Nada se mueve hasta que pulses «Organizar»."))
                     .font(SillitaTheme.caption)
                     .foregroundStyle(SillitaTheme.secondaryInk)
             }
@@ -117,7 +127,8 @@ struct OrganizeView: View {
                     destinationRoot: settings.organizationDestinationURL,
                     backend: settings.claudeBackend,
                     model: settings.claudeModel,
-                    userInstruction: instruction.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty)
+                    userInstruction: instruction.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty,
+                    language: state.language)
                 guard !Task.isCancelled else { return }
                 plan = result
                 // The chair or the destination may have changed while waiting.
@@ -125,7 +136,7 @@ struct OrganizeView: View {
                 reconcile(with: state.storage.items)
             } catch {
                 guard !Task.isCancelled else { return }
-                claudeError = error.localizedDescription
+                claudeError = error.localizedDescription(for: state.language)
             }
             claudeTask = nil
         }
@@ -139,7 +150,9 @@ struct OrganizeView: View {
         claudeError = nil
         mode = .local
         plan = LocalOrganizer.buildPlan(
-            for: state.storage.items, destinationRoot: state.settings.organizationDestinationURL)
+            for: state.storage.items,
+            destinationRoot: state.settings.organizationDestinationURL,
+            language: state.language)
     }
 
     /// Keeps the user's edits when items come and go while the plan is on screen.
@@ -155,7 +168,9 @@ struct OrganizeView: View {
         // New arrivals only join local plans; Claude has not seen them, so they stay on the chair.
         if updated.source == .local {
             let new = items.filter { !planned.contains($0.id) }
-            for group in LocalOrganizer.buildPlan(for: new, destinationRoot: updated.destinationRoot).groups {
+            let additions = LocalOrganizer.buildPlan(
+                for: new, destinationRoot: updated.destinationRoot, language: state.language)
+            for group in additions.groups {
                 if let index = updated.groups.firstIndex(where: { $0.folderName == group.folderName }) {
                     updated.groups[index].items += group.items
                 } else {
@@ -191,15 +206,16 @@ struct OrganizeView: View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "folder").foregroundStyle(SillitaTheme.accent)
-                Text("Destino").font(SillitaTheme.bodyMedium)
+                Text(state.text("Destination", "Destino")).font(SillitaTheme.bodyMedium)
                 Text(state.settings.organizationDestinationPath)
                     .font(SillitaTheme.body)
                     .foregroundStyle(SillitaTheme.secondaryInk)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 4)
-                Button("Cambiar...") {
-                    guard let path = FolderPicker.pick(startingAt: state.settings.organizationDestinationURL)
+                Button(state.text("Change...", "Cambiar...")) {
+                    guard let path = FolderPicker.pick(
+                        startingAt: state.settings.organizationDestinationURL, language: state.language)
                     else { return }
                     state.settings.organizationDestinationPath = path
                     plan?.destinationRoot = state.settings.organizationDestinationURL
@@ -208,14 +224,14 @@ struct OrganizeView: View {
             }
             HStack(spacing: 12) {
                 Button { state.activeTab = .overview } label: {
-                    Text("Cancelar").frame(maxWidth: .infinity)
+                    Text(state.text("Cancel", "Cancelar")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.sillitaSecondary)
                 .keyboardShortcut(.cancelAction)
                 Button {
                     if let plan, state.organize(plan) { state.activeTab = .overview }
                 } label: {
-                    Text("Organizar").frame(maxWidth: .infinity)
+                    Text(state.text("Organize", "Organizar")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.sillitaPrimary)
                 .keyboardShortcut(.defaultAction)
@@ -236,20 +252,22 @@ private struct GroupRow: View {
     @Binding var group: OrganizationGroup
     let isExpanded: Bool
     let toggleExpanded: () -> Void
+    @Environment(AppState.self) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Toggle("Incluir \(group.folderName)", isOn: $group.isEnabled)
+                Toggle(state.text(
+                    "Include \(group.folderName)", "Incluir \(group.folderName)"), isOn: $group.isEnabled)
                     .toggleStyle(.sillitaCheckbox)
                 Image(systemName: "folder.fill")
                     .font(.system(size: 17))
                     .foregroundStyle(SillitaTheme.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    TextField("Nombre de la carpeta", text: $group.folderName)
+                    TextField(state.text("Folder name", "Nombre de la carpeta"), text: $group.folderName)
                         .textFieldStyle(.plain)
                         .font(SillitaTheme.bodyMedium)
-                        .help("Haz clic para cambiar el nombre")
+                        .help(state.text("Click to change the name", "Haz clic para cambiar el nombre"))
                     if let reason = group.reason, !reason.isEmpty {
                         Text(reason)
                             .font(SillitaTheme.caption)
@@ -259,7 +277,7 @@ private struct GroupRow: View {
                 }
                 Button(action: toggleExpanded) {
                     HStack(spacing: 6) {
-                        Text(fileCount(group.items.count))
+                        Text(fileCount(group.items.count, state.language))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 10, weight: .semibold))
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
@@ -269,7 +287,9 @@ private struct GroupRow: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(isExpanded ? "Oculta los archivos" : "Muestra los archivos")
+                .accessibilityHint(isExpanded
+                    ? state.text("Hides the files", "Oculta los archivos")
+                    : state.text("Shows the files", "Muestra los archivos"))
             }
             if isExpanded {
                 LazyVStack(alignment: .leading, spacing: 5) {
@@ -278,7 +298,7 @@ private struct GroupRow: View {
                             FileIcon(item: item, size: 18)
                             Text(item.name).lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 4)
-                            Text(item.formattedSize).foregroundStyle(SillitaTheme.secondaryInk)
+                            Text(item.formattedSize(for: state.language)).foregroundStyle(SillitaTheme.secondaryInk)
                         }
                         .font(SillitaTheme.caption)
                     }

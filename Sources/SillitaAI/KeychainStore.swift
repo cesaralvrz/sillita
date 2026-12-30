@@ -1,17 +1,21 @@
 import Foundation
 import Security
+import SillitaCore
 
-public enum KeychainError: LocalizedError, Sendable, Equatable {
+public enum KeychainError: MultilingualError, Sendable, Equatable {
     case emptyKey
     case unexpectedStatus(OSStatus)
 
-    public var errorDescription: String? {
+    public func description(for language: ResolvedLanguage) -> String {
         switch self {
         case .emptyKey:
-            return "La API Key está vacía."
+            return language.text("The API key is empty.", "La API Key está vacía.")
         case .unexpectedStatus(let status):
-            let detail = SecCopyErrorMessageString(status, nil) as String? ?? "error desconocido"
-            return "No se pudo acceder al Llavero (\(status)): \(detail)"
+            let detail = SecCopyErrorMessageString(status, nil) as String?
+                ?? language.text("unknown error", "error desconocido")
+            return language.text(
+                "Couldn't access the Keychain (\(status)): \(detail)",
+                "No se pudo acceder al Llavero (\(status)): \(detail)")
         }
     }
 }

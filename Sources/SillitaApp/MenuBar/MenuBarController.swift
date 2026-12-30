@@ -5,27 +5,35 @@ import SillitaCore
 @MainActor
 enum SillitaMenu {
     static func fill(_ menu: NSMenu, state: AppState) {
+        let language = state.language
         let count = state.storage.items.count
         let isAutomatic = state.settings.captureMode == .autoDesktop
         menu.autoenablesItems = false
         menu.items = [
-            ActionMenuItem("Abrir Sillita", symbol: "macwindow") { state.open(.overview) },
-            ActionMenuItem("Ver archivos (\(count))", symbol: "list.bullet") { state.open(.files) },
-            ActionMenuItem("Recoger y organizar", symbol: "sparkles", isEnabled: count > 0) {
+            ActionMenuItem(language.text(
+                "Open Sillita", "Abrir Sillita"), symbol: "macwindow") { state.open(.overview) },
+            ActionMenuItem(language.text(
+                "View files (\(count))", "Ver archivos (\(count))"), symbol: "list.bullet") { state.open(.files) },
+            ActionMenuItem(language.text(
+                "Tidy up and organize", "Recoger y organizar"), symbol: "sparkles", isEnabled: count > 0) {
                 state.open(.organize)
             },
             .separator(),
-            ActionMenuItem("Modo automático (Escritorio)", isOn: isAutomatic) {
+            ActionMenuItem(language.text(
+                "Automatic mode (Desktop)", "Modo automático (Escritorio)"), isOn: isAutomatic) {
                 state.settings.captureMode = isAutomatic ? .manual : .autoDesktop
             },
-            ActionMenuItem("Recoger escritorio ahora", symbol: "arrow.down.to.line") { state.sweepDesktop() },
+            ActionMenuItem(language.text(
+                "Collect Desktop now", "Recoger escritorio ahora"), symbol: "arrow.down.to.line") { state.sweepDesktop() },
             .separator(),
-            ActionMenuItem("Configuración", symbol: "gearshape") { state.open(.settings) },
+            ActionMenuItem(language.text("Settings", "Configuración"), symbol: "gearshape") { state.open(.settings) },
             ActionMenuItem(
-                state.isChairVisible ? "Ocultar silla" : "Mostrar silla",
+                state.isChairVisible
+                    ? language.text("Hide chair", "Ocultar silla") : language.text("Show chair", "Mostrar silla"),
                 symbol: state.isChairVisible ? "eye.slash" : "eye"
             ) { state.isChairVisible.toggle() },
-            ActionMenuItem("Salir de Sillita", symbol: "power") { NSApp.terminate(nil) },
+            ActionMenuItem(language.text(
+                "Quit Sillita", "Salir de Sillita"), symbol: "power") { NSApp.terminate(nil) },
         ]
     }
 }
@@ -52,9 +60,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let settings = state.settings
         let storage = state.storage
         trackChanges({ settings.showMenuBarIcon }) { [weak self] in self?.statusItem.isVisible = $0 }
-        trackChanges({ storage.items.count }) { [weak self] count in
+        trackChanges({ (storage.items.count, settings.resolvedLanguage) }) { [weak self] count, language in
             self?.statusItem.button?.title = count > 0 ? "\(count)" : ""
-            self?.statusItem.button?.toolTip = "Sillita: \(fileCount(count))"
+            self?.statusItem.button?.toolTip = "Sillita: \(fileCount(count, language))"
         }
     }
 

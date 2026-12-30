@@ -24,5 +24,7 @@ import Testing
     @Test func rejectsBlankKey() {
         #expect(throws: KeychainError.emptyKey) { try emptyKeychain().saveAPIKey(" \n") }
         #expect(KeychainError.unexpectedStatus(-25293).errorDescription?.contains("-25293") == true)
+        #expect(KeychainError.emptyKey.description(for: .english) == "The API key is empty.")
+        #expect(KeychainError.emptyKey.description(for: .spanish) == "La API Key está vacía.")
     }
 }

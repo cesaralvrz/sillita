@@ -32,14 +32,14 @@ struct SillitaMainView: View {
             HStack {
                 if state.activeTab != .overview {
                     Button { state.activeTab = .overview } label: { Image(systemName: "chevron.left") }
-                        .help("Volver")
-                        .accessibilityLabel("Volver")
+                        .help(state.text("Back", "Volver"))
+                        .accessibilityLabel(state.text("Back", "Volver"))
                 }
                 Spacer()
                 if state.activeTab != .settings {
                     Button { state.activeTab = .settings } label: { Image(systemName: "gearshape") }
-                        .help("Configuración")
-                        .accessibilityLabel("Configuración")
+                        .help(state.text("Settings", "Configuración"))
+                        .accessibilityLabel(state.text("Settings", "Configuración"))
                 }
             }
             .buttonStyle(.sillitaIcon)
@@ -54,9 +54,10 @@ struct SillitaMainView: View {
 
     private var title: String {
         switch state.activeTab {
-        case .settings: "Configuración"
-        case .files where !state.storage.items.isEmpty: "La Silla (\(state.storage.items.count))"
-        default: "La Silla"
+        case .settings: state.text("Settings", "Configuración")
+        case .files where !state.storage.items.isEmpty: state.text(
+            "The Chair (\(state.storage.items.count))", "La Silla (\(state.storage.items.count))")
+        default: state.text("The Chair", "La Silla")
         }
     }
 
@@ -76,7 +77,7 @@ struct SillitaMainView: View {
                     .font(SillitaTheme.body)
                     .lineLimit(3)
                 if state.toastUndo != nil {
-                    Button("Deshacer") { state.performToastUndo() }
+                    Button(state.text("Undo", "Deshacer")) { state.performToastUndo() }
                         .buttonStyle(.plain)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.42))

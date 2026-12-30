@@ -1,6 +1,8 @@
 import Foundation
+import SillitaCore
 
-public enum ClaudeOrganizerError: LocalizedError, Sendable {
+/// Associated texts are details already written in the language of the request.
+public enum ClaudeOrganizerError: MultilingualError, Sendable {
     case cliNotFound
     case missingAPIKey
     case invalidResponse(String)
@@ -8,14 +10,32 @@ public enum ClaudeOrganizerError: LocalizedError, Sendable {
     case networkError(String)
     case emptyItems
 
-    public var errorDescription: String? {
+    public func description(for language: ResolvedLanguage) -> String {
         switch self {
-        case .cliNotFound: "No se encontró el CLI de Claude instalado en este Mac."
-        case .missingAPIKey: "No has configurado una API Key de Anthropic."
-        case .invalidResponse(let detail): "Respuesta inesperada de Claude: \(detail)"
-        case .processFailed(let code, let stderr): "Claude CLI falló (código \(code)): \(stderr)"
-        case .networkError(let detail): "Error de conexión con Anthropic: \(detail)"
-        case .emptyItems: "No hay archivos en la silla para organizar."
+        case .cliNotFound:
+            language.text(
+                "Couldn't find the Claude CLI on this Mac.",
+                "No se encontró el CLI de Claude instalado en este Mac.")
+        case .missingAPIKey:
+            language.text(
+                "You haven't set up an Anthropic API key.",
+                "No has configurado una API Key de Anthropic.")
+        case .invalidResponse(let detail):
+            language.text(
+                "Unexpected response from Claude: \(detail)",
+                "Respuesta inesperada de Claude: \(detail)")
+        case .processFailed(let code, let stderr):
+            language.text(
+                "Claude CLI failed (code \(code)): \(stderr)",
+                "Claude CLI falló (código \(code)): \(stderr)")
+        case .networkError(let detail):
+            language.text(
+                "Couldn't connect to Anthropic: \(detail)",
+                "Error de conexión con Anthropic: \(detail)")
+        case .emptyItems:
+            language.text(
+                "There are no files on the chair to organize.",
+                "No hay archivos en la silla para organizar.")
         }
     }
 }

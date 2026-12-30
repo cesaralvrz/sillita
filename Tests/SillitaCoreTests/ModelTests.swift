@@ -52,7 +52,11 @@ import Testing
     }
 
     @Test func displayNames() {
-        #expect(FileCategory.allCases.map(\.displayName) == [
+        #expect(FileCategory.allCases.map { $0.displayName(for: .english) } == [
+            "Screenshots", "Images", "Documents", "Videos", "Audio",
+            "Folders", "Archives", "Code", "Other",
+        ])
+        #expect(FileCategory.allCases.map { $0.displayName(for: .spanish) } == [
             "Capturas", "Imágenes", "Documentos", "Vídeos", "Audio",
             "Carpetas", "Comprimidos", "Código", "Otros",
         ])
@@ -64,12 +68,18 @@ import Testing
     @Test func formattedSize() {
         var item = makeItem("a.txt", size: 2_000_000)
         #expect(item.formattedSize == ByteCountFormatter.string(fromByteCount: 2_000_000, countStyle: .file))
-        item.childCount = 0
-        #expect(item.formattedSize == "0 archivos")
-        item.childCount = 1
-        #expect(item.formattedSize == "1 archivo")
-        item.childCount = 12
-        #expect(item.formattedSize == "12 archivos")
+        for (size, expected) in [(Int64(0), "0 bytes"), (1, "1 byte"), (999, "999 bytes")] {
+            item.fileSize = size
+            #expect(item.formattedSize(for: .english) == expected)
+            #expect(item.formattedSize(for: .spanish) == expected)
+        }
+        for (count, english, spanish) in [
+            (0, "0 items", "0 archivos"), (1, "1 item", "1 archivo"), (12, "12 items", "12 archivos"),
+        ] {
+            item.childCount = count
+            #expect(item.formattedSize(for: .english) == english)
+            #expect(item.formattedSize(for: .spanish) == spanish)
+        }
     }
 
     @Test func codableRoundTrip() throws {
@@ -83,18 +93,32 @@ import Testing
 
     @Test func groupsByCountWithOtherLast() {
         let items = ["a.zz1", "b.zz1", "c.zz1", "d.zz1", "1.png", "2.pdf", "3.pdf"].map { makeItem($0) }
-        let plan = LocalOrganizer.buildPlan(for: items, destinationRoot: root)
+        let plan = LocalOrganizer.buildPlan(for: items, destinationRoot: root, language: .spanish)
         #expect(plan.groups.map(\.folderName) == ["Documentos", "Imágenes", "Otros"])
         #expect(plan.groups.map(\.items.count) == [2, 1, 4])
         #expect(plan.groups.allSatisfy { $0.isEnabled })
         #expect(plan.source == .local)
         #expect(plan.destinationRoot == root)
         #expect(plan.summary == "7 elementos en 3 carpetas")
+
+        let english = LocalOrganizer.buildPlan(for: items, destinationRoot: root, language: .english)
+        #expect(english.groups.map(\.folderName) == ["Documents", "Images", "Other"])
+        #expect(english.groups.map(\.items) == plan.groups.map(\.items))
+        #expect(english.summary == "7 items in 3 folders")
+    }
+
+    @Test func singularSummary() {
+        let items = [makeItem("a.png")]
+        func summary(_ language: ResolvedLanguage) -> String? {
+            LocalOrganizer.buildPlan(for: items, destinationRoot: root, language: language).summary
+        }
+        #expect(summary(.english) == "1 item in 1 folder")
+        #expect(summary(.spanish) == "1 elemento en 1 carpeta")
     }
 
     @Test func tiesAreDeterministic() {
         let items = ["a.swift", "a.mp3", "a.png"].map { makeItem($0) }
-        let plan = LocalOrganizer.buildPlan(for: items, destinationRoot: root)
+        let plan = LocalOrganizer.buildPlan(for: items, destinationRoot: root, language: .spanish)
         #expect(plan.groups.map(\.folderName) == ["Imágenes", "Audio", "Código"])
     }
 

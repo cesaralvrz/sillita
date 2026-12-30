@@ -1,4 +1,5 @@
 import Foundation
+import SillitaCore
 
 /// Minimal client for the Anthropic Messages API.
 struct AnthropicClient: Sendable {
@@ -6,6 +7,8 @@ struct AnthropicClient: Sendable {
 
     let session: URLSession
     let apiKey: String
+    /// Language of the error messages.
+    let language: ResolvedLanguage
 
     /// Sends a single user message and returns the text of the answer.
     func send(prompt: String, model: String, maxTokens: Int, timeout: TimeInterval) async throws -> Response {
@@ -26,25 +29,43 @@ struct AnthropicClient: Sendable {
             throw ClaudeOrganizerError.networkError(error.localizedDescription)
         }
         guard let status = (response as? HTTPURLResponse)?.statusCode else {
-            throw ClaudeOrganizerError.networkError("respuesta no HTTP")
+            throw ClaudeOrganizerError.networkError(
+                language.text("not an HTTP response", "respuesta no HTTP"))
         }
         guard status == 200 else {
-            throw ClaudeOrganizerError.networkError(Self.message(status: status, model: model, body: data))
+            throw ClaudeOrganizerError.networkError(message(status: status, model: model, body: data))
         }
         do {
             return try JSONDecoder().decode(Response.self, from: data)
         } catch {
-            throw ClaudeOrganizerError.invalidResponse("el mensaje de la API no tiene el formato esperado")
+            throw ClaudeOrganizerError.invalidResponse(language.text(
+                "the API message doesn't have the expected format",
+                "el mensaje de la API no tiene el formato esperado"))
         }
     }
 
-    private static func message(status: Int, model: String, body: Data) -> String {
+    private func message(status: Int, model: String, body: Data) -> String {
         switch status {
-        case 401: return "la API Key no es válida o fue revocada (401)"
-        case 403: return "la API Key no tiene permiso para esta operación (403)"
-        case 404: return "el modelo \"\(model)\" no existe o ya no está disponible (404)"
-        case 429: return "has superado el límite de uso; inténtalo más tarde (429)"
-        case 500...: return "el servicio no está disponible; inténtalo más tarde (\(status))"
+        case 401:
+            return language.text(
+                "the API key is invalid or was revoked (401)",
+                "la API Key no es válida o fue revocada (401)")
+        case 403:
+            return language.text(
+                "the API key isn't allowed to do this (403)",
+                "la API Key no tiene permiso para esta operación (403)")
+        case 404:
+            return language.text(
+                "the model \"\(model)\" doesn't exist or is no longer available (404)",
+                "el modelo \"\(model)\" no existe o ya no está disponible (404)")
+        case 429:
+            return language.text(
+                "you've reached the usage limit; try again later (429)",
+                "has superado el límite de uso; inténtalo más tarde (429)")
+        case 500...:
+            return language.text(
+                "the service is unavailable; try again later (\(status))",
+                "el servicio no está disponible; inténtalo más tarde (\(status))")
         default:
             let detail = (try? JSONDecoder().decode(ErrorBody.self, from: body))?.error.message
             return detail.map { "\($0) (\(status))" } ?? "HTTP \(status)"

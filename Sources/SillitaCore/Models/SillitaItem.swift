@@ -42,11 +42,14 @@ public struct SillitaItem: Identifiable, Hashable, Codable, Sendable {
         self.originalPath = originalPath
     }
 
-    /// "3 archivos" for folders, a localized byte count for everything else.
-    public var formattedSize: String {
-        if let childCount {
-            return childCount == 1 ? "1 archivo" : "\(childCount) archivos"
-        }
-        return ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
+    /// Size in ``ResolvedLanguage/current``.
+    public var formattedSize: String { formattedSize(for: .current) }
+
+    /// "3 items" for folders, a localized byte count for everything else.
+    public func formattedSize(for language: ResolvedLanguage) -> String {
+        guard let childCount else { return language.byteCount(fileSize) }
+        return childCount == 1
+            ? language.text("1 item", "1 archivo")
+            : language.text("\(childCount) items", "\(childCount) archivos")
     }
 }

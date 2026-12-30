@@ -13,12 +13,12 @@ struct FileListView: View {
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").foregroundStyle(SillitaTheme.secondaryInk)
-                    TextField("Buscar archivos...", text: $model.searchText)
+                    TextField(state.text("Search files...", "Buscar archivos..."), text: $model.searchText)
                     if !model.searchText.isEmpty {
                         Button { model.searchText = "" } label: { Image(systemName: "xmark.circle.fill") }
                             .buttonStyle(.plain)
                             .foregroundStyle(SillitaTheme.secondaryInk)
-                            .accessibilityLabel("Borrar búsqueda")
+                            .accessibilityLabel(state.text("Clear search", "Borrar búsqueda"))
                     }
                 }
                 .warmField()
@@ -58,26 +58,26 @@ struct FileListView: View {
 
     private func sortMenu(selection: Binding<FileSortOrder>) -> some View {
         Menu {
-            Picker("Ordenar por", selection: selection) {
-                ForEach(FileSortOrder.allCases) { Text($0.title).tag($0) }
+            Picker(state.text("Sort by", "Ordenar por"), selection: selection) {
+                ForEach(FileSortOrder.allCases) { Text($0.displayName(for: state.language)).tag($0) }
             }
             .pickerStyle(.inline)
         } label: {
-            Label(selection.wrappedValue.title, systemImage: "arrow.up.arrow.down")
+            Label(selection.wrappedValue.displayName(for: state.language), systemImage: "arrow.up.arrow.down")
                 .font(.system(size: 12, weight: .medium))
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("Ordenar")
+        .help(state.text("Sort", "Ordenar"))
     }
 
     private var categoryChips: some View {
         let counts = Dictionary(grouping: state.storage.items, by: \.category).mapValues(\.count)
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
-                chip("Todas", count: state.storage.items.count, category: nil)
+                chip(state.text("All", "Todas"), count: state.storage.items.count, category: nil)
                 ForEach(FileCategory.allCases.filter { counts[$0] != nil }) {
-                    chip($0.displayName, count: counts[$0, default: 0], category: $0)
+                    chip($0.displayName(for: state.language), count: counts[$0, default: 0], category: $0)
                 }
             }
             .padding(.horizontal, SillitaTheme.gutter)
@@ -107,14 +107,15 @@ struct FileListView: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             if state.storage.items.isEmpty {
-                Text("Tu silla está vacía").font(SillitaTheme.title)
-                Text("Arrastra archivos aquí o recoge el Escritorio.")
+                Text(state.text("Your chair is empty", "Tu silla está vacía")).font(SillitaTheme.title)
+                Text(state.text(
+                    "Drag files here or collect the Desktop.", "Arrastra archivos aquí o recoge el Escritorio."))
                     .foregroundStyle(SillitaTheme.secondaryInk)
-                Button("Recoger escritorio ahora") { state.sweepDesktop() }
+                Button(state.text("Collect Desktop now", "Recoger escritorio ahora")) { state.sweepDesktop() }
                     .buttonStyle(.sillitaLink)
             } else {
-                Text("Sin resultados").font(SillitaTheme.title)
-                Text("Prueba con otro nombre o categoría.")
+                Text(state.text("No results", "Sin resultados")).font(SillitaTheme.title)
+                Text(state.text("Try another name or category.", "Prueba con otro nombre o categoría."))
                     .foregroundStyle(SillitaTheme.secondaryInk)
             }
         }
@@ -125,22 +126,25 @@ struct FileListView: View {
     private func actionBar(_ selected: [SillitaItem]) -> some View {
         VStack(spacing: 9) {
             HStack {
-                Text(selected.count == 1 ? "1 seleccionado" : "\(selected.count) seleccionados")
+                Text(selected.count == 1
+                    ? state.text("1 selected", "1 seleccionado")
+                    : state.text("\(selected.count) selected", "\(selected.count) seleccionados"))
                     .foregroundStyle(SillitaTheme.secondaryInk)
                 Spacer()
-                Button("Quitar selección") { state.fileList.selection = [] }
+                Button(state.text("Clear selection", "Quitar selección")) { state.fileList.selection = [] }
                     .buttonStyle(.sillitaLink)
             }
             .font(.system(size: 12))
             HStack(spacing: 8) {
                 Button { state.quickLook.show(selected.map(\.url)) } label: {
-                    Label("Vista rápida", systemImage: "eye")
+                    Label(state.text("Quick Look", "Vista rápida"), systemImage: "eye")
                 }
                 Button { state.restore(selected) } label: {
-                    Label("Devolver al escritorio", systemImage: "arrow.uturn.backward")
+                    Label(state.text(
+                        "Return to Desktop", "Devolver al escritorio"), systemImage: "arrow.uturn.backward")
                 }
                 Button { state.trash(selected) } label: {
-                    Label("Papelera", systemImage: "trash")
+                    Label(state.text("Trash", "Papelera"), systemImage: "trash")
                 }
             }
             .buttonStyle(.sillitaSecondary)
@@ -168,7 +172,8 @@ private struct FileRow: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isSelected ? "Quitar de la selección" : "Seleccionar")
+            .accessibilityLabel(isSelected ? state.text(
+                "Remove from selection", "Quitar de la selección") : state.text("Select", "Seleccionar"))
 
             FileIcon(item: item, size: 34)
 
@@ -177,7 +182,7 @@ private struct FileRow: View {
                     .font(SillitaTheme.bodyMedium)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(item.formattedSize)
+                Text(item.formattedSize(for: state.language))
                     .font(SillitaTheme.caption)
                     .foregroundStyle(SillitaTheme.secondaryInk)
             }
@@ -195,7 +200,13 @@ private struct FileRow: View {
             return NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
         }
         .contextMenu { menu(isSelected: isSelected) }
-        .help(item.originalPath.map { "Venía de \(($0 as NSString).abbreviatingWithTildeInPath)" } ?? item.name)
+        .help(help)
+    }
+
+    private var help: String {
+        guard let path = item.originalPath else { return item.name }
+        let origin = (path as NSString).abbreviatingWithTildeInPath
+        return state.text("Came from \(origin)", "Venía de \(origin)")
     }
 
     private func background(isSelected: Bool) -> Color {
@@ -220,7 +231,7 @@ private struct FileRow: View {
     }
 
     private var categoryPill: some View {
-        Label(item.category.displayName, systemImage: item.category.symbolName)
+        Label(item.category.displayName(for: state.language), systemImage: item.category.symbolName)
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(SillitaTheme.secondaryInk)
             .padding(.horizontal, 8)
@@ -231,10 +242,11 @@ private struct FileRow: View {
 
     private var hoverButtons: some View {
         HStack(spacing: 1) {
-            iconButton("eye", "Vista rápida") { quickLook() }
-            iconButton("folder", "Mostrar en Finder") { state.revealInFinder([item]) }
-            iconButton("arrow.uturn.backward", "Devolver al escritorio") { state.restore([item]) }
-            iconButton("trash", "Mover a la papelera") { state.trash([item]) }
+            iconButton("eye", state.text("Quick Look", "Vista rápida")) { quickLook() }
+            iconButton("folder", state.text("Show in Finder", "Mostrar en Finder")) { state.revealInFinder([item]) }
+            iconButton("arrow.uturn.backward", state.text(
+                "Return to Desktop", "Devolver al escritorio")) { state.restore([item]) }
+            iconButton("trash", state.text("Move to Trash", "Mover a la papelera")) { state.trash([item]) }
         }
         .buttonStyle(.sillitaIcon(size: 26))
     }
@@ -248,11 +260,11 @@ private struct FileRow: View {
     @ViewBuilder private func menu(isSelected: Bool) -> some View {
         // As in Finder, acting on a selected row acts on the whole selection.
         let targets = isSelected ? state.selectedFiles : [item]
-        Button("Vista rápida") { state.quickLook.show(targets.map(\.url)) }
-        Button("Abrir") { targets.forEach(state.openFile) }
-        Button("Mostrar en Finder") { state.revealInFinder(targets) }
+        Button(state.text("Quick Look", "Vista rápida")) { state.quickLook.show(targets.map(\.url)) }
+        Button(state.text("Open", "Abrir")) { targets.forEach(state.openFile) }
+        Button(state.text("Show in Finder", "Mostrar en Finder")) { state.revealInFinder(targets) }
         Divider()
-        Button("Devolver al escritorio") { state.restore(targets) }
-        Button("Mover a la papelera", role: .destructive) { state.trash(targets) }
+        Button(state.text("Return to Desktop", "Devolver al escritorio")) { state.restore(targets) }
+        Button(state.text("Move to Trash", "Mover a la papelera"), role: .destructive) { state.trash(targets) }
     }
 }

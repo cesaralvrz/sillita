@@ -3,16 +3,19 @@ import Observation
 import os
 
 /// Errors thrown by ``ChairStorageManager``. Descriptions are user-presentable.
-public enum ChairStorageError: LocalizedError, Sendable {
+public enum ChairStorageError: MultilingualError, Sendable {
     /// Some items failed; the rest were processed. One message per failure.
     case partialFailure([String])
     /// The organization destination is inside the chair's own storage.
     case invalidDestination(URL)
 
-    public var errorDescription: String? {
+    public func description(for language: ResolvedLanguage) -> String {
         switch self {
         case .partialFailure(let messages): messages.joined(separator: "\n")
-        case .invalidDestination: "La carpeta de destino no puede estar dentro de la silla."
+        case .invalidDestination:
+            language.text(
+                "The destination folder can't be inside the chair.",
+                "La carpeta de destino no puede estar dentro de la silla.")
         }
     }
 }
@@ -21,7 +24,7 @@ public enum ChairStorageError: LocalizedError, Sendable {
 /// remembering where each item came from.
 ///
 /// Nothing is ever overwritten: name clashes become `name (2).ext`. Batch operations keep
-/// going when one item fails, and report the failures at the end.
+/// going when one item fails, and report the failures at the end, in the `language` given.
 @MainActor
 @Observable
 public final class ChairStorageManager {
@@ -151,16 +154,16 @@ public final class ChairStorageManager {
 
     /// Moves items to the Trash.
     /// - Throws: ``ChairStorageError/partialFailure(_:)`` after trying every item.
-    public func moveToTrash(_ itemsToDelete: [SillitaItem]) throws {
-        try forEachCurrent(itemsToDelete) { item in
+    public func moveToTrash(_ itemsToDelete: [SillitaItem], language: ResolvedLanguage = .current) throws {
+        try forEachCurrent(itemsToDelete, language: language) { item in
             try trashFile(item.url)
         }
     }
 
     /// Returns items to where they came from, or to the Desktop if that folder is gone.
     /// - Throws: ``ChairStorageError/partialFailure(_:)`` after trying every item.
-    public func restoreToDesktop(_ itemsToRestore: [SillitaItem]) throws {
-        try forEachCurrent(itemsToRestore) { item in
+    public func restoreToDesktop(_ itemsToRestore: [SillitaItem], language: ResolvedLanguage = .current) throws {
+        try forEachCurrent(itemsToRestore, language: language) { item in
             let original = item.originalPath.map { URL(filePath: $0) }
             let directory = original.map { $0.deletingLastPathComponent() }
                 .flatMap { isValidRestoreDirectory($0) ? $0 : nil } ?? desktopDirectory
@@ -176,7 +179,9 @@ public final class ChairStorageManager {
     ///
     /// Individual failures are reported in ``OrganizationResult/errors``.
     /// - Throws: If the destination root is invalid or cannot be created.
-    public func executeOrganizationPlan(_ plan: OrganizationPlan) throws -> OrganizationResult {
+    public func executeOrganizationPlan(
+        _ plan: OrganizationPlan, language: ResolvedLanguage = .current
+    ) throws -> OrganizationResult {
         guard !isInsideStorage(plan.destinationRoot) else {
             throw ChairStorageError.invalidDestination(plan.destinationRoot)
         }
@@ -185,7 +190,7 @@ public final class ChairStorageManager {
         var result = OrganizationResult(movedCount: 0, createdFolders: [], errors: [], movedPairs: [])
         for group in plan.groups where group.isEnabled && !group.items.isEmpty {
             let folder = plan.destinationRoot.appending(
-                component: FileSystemSupport.sanitizedFolderName(group.folderName),
+                component: FileSystemSupport.sanitizedFolderName(group.folderName, language: language),
                 directoryHint: .isDirectory)
             let isNew = !FileSystemSupport.exists(folder)
             do {
@@ -196,7 +201,7 @@ public final class ChairStorageManager {
             }
 
             let movedBefore = result.movedPairs.count
-            result.errors += processCurrent(group.items) { item in
+            result.errors += processCurrent(group.items, language: language) { item in
                 let destination = uniqueDestination(for: item.url, named: item.name, in: folder)
                 try fileManager.moveItem(at: item.url, to: destination)
                 organizedMetadata[destination.path] = metadata[item.name]
@@ -240,8 +245,10 @@ public final class ChairStorageManager {
 
     // MARK: - Batch helpers
 
-    private func forEachCurrent(_ requested: [SillitaItem], perform: (SillitaItem) throws -> Void) throws {
-        let errors = processCurrent(requested, perform: perform)
+    private func forEachCurrent(
+        _ requested: [SillitaItem], language: ResolvedLanguage, perform: (SillitaItem) throws -> Void
+    ) throws {
+        let errors = processCurrent(requested, language: language, perform: perform)
         if !errors.isEmpty { throw ChairStorageError.partialFailure(errors) }
     }
 
@@ -249,12 +256,13 @@ public final class ChairStorageManager {
     /// chair on success. Looking items up by id means a stale or foreign value can never
     /// touch a file outside the chair.
     private func processCurrent(
-        _ requested: [SillitaItem], perform: (SillitaItem) throws -> Void
+        _ requested: [SillitaItem], language: ResolvedLanguage, perform: (SillitaItem) throws -> Void
     ) -> [String] {
         var errors: [String] = []
         for request in requested {
             guard let item = items.first(where: { $0.id == request.id }) else {
-                errors.append("\(request.name): ya no está en la silla.")
+                errors.append(language.text(
+                    "\(request.name): no longer on the chair.", "\(request.name): ya no está en la silla."))
                 continue
             }
             do {

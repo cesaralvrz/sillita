@@ -22,13 +22,16 @@ public enum ChairStage: String, CaseIterable, Sendable {
     /// Name of the illustration for this stage.
     public var assetName: String { "chair_\(rawValue)" }
 
-    /// Short Spanish status line shown next to the chair.
-    public var statusSubtitle: String {
+    /// Status line in ``ResolvedLanguage/current``.
+    public var statusSubtitle: String { statusSubtitle(for: .current) }
+
+    /// Short status line shown next to the chair.
+    public func statusSubtitle(for language: ResolvedLanguage) -> String {
         switch self {
-        case .empty: "Tu escritorio está limpio"
-        case .light: "Un par de cosas por aquí"
-        case .medium: "¿Seguimos acumulando?"
-        case .overflow: "¡Esta silla ya no puede más!"
+        case .empty: language.text("Your desktop is clean", "Tu escritorio está limpio")
+        case .light: language.text("Just a couple of things here", "Un par de cosas por aquí")
+        case .medium: language.text("Keep piling it on?", "¿Seguimos acumulando?")
+        case .overflow: language.text("This chair can't take any more!", "¡Esta silla ya no puede más!")
         }
     }
 }

@@ -15,8 +15,8 @@ import Testing
         }
         """
 
-    private func parse(_ text: String) throws -> OrganizationPlan {
-        try ClaudeResponseParser.parse(text, items: items, destinationRoot: testRoot)
+    private func parse(_ text: String, _ language: ResolvedLanguage = .spanish) throws -> OrganizationPlan {
+        try ClaudeResponseParser.parse(text, items: items, destinationRoot: testRoot, language: language)
     }
 
     /// Folder → item names, in order.
@@ -56,6 +56,21 @@ import Testing
         #expect(layout(try parse(groups([("A", [2])]))) == ["A: b.txt", "Otros: a.txt c.txt"])
         #expect(layout(try parse(groups([]))) == ["Otros: a.txt b.txt c.txt"])
         #expect(layout(try parse(groups([("otros", [2])]))) == ["otros: b.txt a.txt c.txt"])
+        #expect(try parse(groups([])).groups[0].reason == "Elementos que Claude no clasificó")
+    }
+
+    @Test func putsUnassignedItemsInOther() throws {
+        let plan = try parse(groups([("A", [2]), ("..", [1])]), .english)
+        #expect(layout(plan) == ["A: b.txt", "Other: a.txt c.txt"])
+        #expect(try parse(groups([]), .english).groups[0].reason == "Items Claude didn't classify")
+    }
+
+    @Test func errorsAreLocalized() {
+        func message(_ language: ResolvedLanguage) -> String? {
+            do { _ = try parse("", language); return nil } catch { return error.localizedDescription(for: language) }
+        }
+        #expect(message(.english) == "Unexpected response from Claude: empty response")
+        #expect(message(.spanish) == "Respuesta inesperada de Claude: respuesta vacía")
     }
 
     @Test func ignoresInvalidIndicesAndEmptyGroups() throws {
@@ -89,7 +104,9 @@ import Testing
         (".oculta", "oculta"),
     ])
     func sanitizesFolderNames(input: String, expected: String) {
-        #expect(ClaudeResponseParser.sanitizedFolderName(input) == expected)
+        #expect(ClaudeResponseParser.sanitizedFolderName(input, language: .spanish) == expected)
+        let english = expected == "Otros" ? "Other" : expected
+        #expect(ClaudeResponseParser.sanitizedFolderName(input, language: .english) == english)
     }
 
     @Test(arguments: [

@@ -1,9 +1,10 @@
 import AppKit
 import Observation
+import SillitaCore
 
-/// "1 archivo", "12 archivos".
-func fileCount(_ count: Int) -> String {
-    count == 1 ? "1 archivo" : "\(count) archivos"
+/// "1 file", "12 files".
+func fileCount(_ count: Int, _ language: ResolvedLanguage) -> String {
+    count == 1 ? language.text("1 file", "1 archivo") : language.text("\(count) files", "\(count) archivos")
 }
 
 /// Calls `apply` now and whenever the observable values read by `read` change.
@@ -48,14 +49,15 @@ final class ActionMenuItem: NSMenuItem {
 @MainActor
 enum FolderPicker {
     /// - Returns: The chosen path, abbreviated with `~`, or `nil` if cancelled.
-    static func pick(startingAt url: URL) -> String? {
+    static func pick(startingAt url: URL, language: ResolvedLanguage) -> String? {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.directoryURL = url
-        panel.prompt = "Elegir"
-        panel.message = "Elige dónde guardar los archivos organizados"
+        panel.prompt = language.text("Choose", "Elegir")
+        panel.message = language.text(
+            "Choose where to keep organized files", "Elige dónde guardar los archivos organizados")
         guard panel.runModal() == .OK, let chosen = panel.url else { return nil }
         return (chosen.path as NSString).abbreviatingWithTildeInPath
     }

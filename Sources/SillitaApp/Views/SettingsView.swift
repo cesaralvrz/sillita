@@ -9,59 +9,80 @@ struct SettingsView: View {
         @Bindable var settings = state.settings
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                SettingsSection("Captura") {
-                    Picker("Modo de captura", selection: $settings.captureMode) {
-                        ForEach(CaptureMode.allCases) { Text($0.displayName).tag($0) }
+                SettingsSection(state.text("Language", "Idioma")) {
+                    // Bilingual, so it can be found from either language.
+                    SettingsRow("Language / Idioma") {
+                        Picker("Language / Idioma", selection: $settings.appLanguage) {
+                            ForEach(AppLanguagePreference.allCases) {
+                                Text($0.displayName(for: state.language)).tag($0)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                }
+
+                SettingsSection(state.text("Capture", "Captura")) {
+                    Picker(state.text("Capture mode", "Modo de captura"), selection: $settings.captureMode) {
+                        ForEach(CaptureMode.allCases) { Text($0.displayName(for: state.language)).tag($0) }
                     }
                     .pickerStyle(.radioGroup)
                     .labelsHidden()
                     if state.isCaptureBlocked {
-                        SettingsNote("Sillita no puede leer el Escritorio. Dale permiso en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.")
+                        SettingsNote(state.text(
+                            "Sillita can't read the Desktop. Allow it in System Settings › Privacy & Security › Files & Folders.",
+                            "Sillita no puede leer el Escritorio. Dale permiso en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas."))
                     }
-                    Button("Recoger escritorio ahora") { state.sweepDesktop() }
+                    Button(state.text("Collect Desktop now", "Recoger escritorio ahora")) { state.sweepDesktop() }
                         .buttonStyle(.sillitaSecondary)
                 }
 
-                SettingsSection("Silla en el escritorio") {
-                    SettingsRow("Tamaño") {
-                        Picker("Tamaño", selection: $settings.chairSize) {
-                            ForEach(ChairSize.allCases) { Text($0.displayName).tag($0) }
+                SettingsSection(state.text("Chair on the desktop", "Silla en el escritorio")) {
+                    SettingsRow(state.text("Size", "Tamaño")) {
+                        Picker(state.text("Size", "Tamaño"), selection: $settings.chairSize) {
+                            ForEach(ChairSize.allCases) { Text($0.displayName(for: state.language)).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
-                    SettingsRow("Posición") {
-                        Picker("Posición", selection: $settings.windowLevel) {
-                            ForEach(WindowLevelPreference.allCases) { Text($0.displayName).tag($0) }
+                    SettingsRow(state.text("Position", "Posición")) {
+                        Picker(state.text("Position", "Posición"), selection: $settings.windowLevel) {
+                            ForEach(WindowLevelPreference.allCases) { Text($0.displayName(for: state.language)).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
-                    SettingsToggle("Icono en la barra de menú", isOn: $settings.showMenuBarIcon)
-                    SettingsToggle("Efectos de sonido", isOn: $settings.soundEffectsEnabled)
-                    SettingsToggle("Iniciar al arrancar macOS", isOn: $settings.launchAtLogin)
+                    SettingsToggle(state.text(
+                        "Menu bar icon", "Icono en la barra de menú"), isOn: $settings.showMenuBarIcon)
+                    SettingsToggle(state.text(
+                        "Sound effects", "Efectos de sonido"), isOn: $settings.soundEffectsEnabled)
+                    SettingsToggle(state.text(
+                        "Open at login", "Iniciar al arrancar macOS"), isOn: $settings.launchAtLogin)
                     if settings.launchAtLogin, !state.canLaunchAtLogin {
-                        SettingsNote("Se activará cuando abras Sillita como aplicación instalada.")
+                        SettingsNote(state.text(
+                            "This takes effect when you open Sillita as an installed app.",
+                            "Se activará cuando abras Sillita como aplicación instalada."))
                     }
-                    Button("Restablecer posición") {
+                    Button(state.text("Reset position", "Restablecer posición")) {
                         settings.chairPositionX = nil
                         settings.chairPositionY = nil
                     }
                     .buttonStyle(.sillitaSecondary)
                 }
 
-                SettingsSection("Organización") {
-                    SettingsRow("Carpeta de destino") {
+                SettingsSection(state.text("Organization", "Organización")) {
+                    SettingsRow(state.text("Destination folder", "Carpeta de destino")) {
                         Text(settings.organizationDestinationPath)
                             .foregroundStyle(SillitaTheme.secondaryInk)
                             .lineLimit(1)
                             .truncationMode(.middle)
-                        Button("Cambiar...") {
-                            if let path = FolderPicker.pick(startingAt: settings.organizationDestinationURL) {
+                        Button(state.text("Change...", "Cambiar...")) {
+                            if let path = FolderPicker.pick(
+                                startingAt: settings.organizationDestinationURL, language: state.language) {
                                 settings.organizationDestinationPath = path
                             }
                         }
                         .buttonStyle(.sillitaLink)
                     }
-                    Button("Abrir carpeta de la silla en Finder") { state.openChairFolder() }
+                    Button(state.text(
+                        "Open the chair's folder in Finder", "Abrir carpeta de la silla en Finder")) { state.openChairFolder() }
                         .buttonStyle(.sillitaSecondary)
                 }
 
@@ -86,24 +107,28 @@ private struct ClaudeSettingsSection: View {
 
     var body: some View {
         @Bindable var settings = state.settings
-        SettingsSection("Claude (Opcional)") {
-            SettingsToggle("Usar Claude para organizaciones complejas", isOn: $settings.claudeEnabled)
-            SettingsNote("Sillita funciona al 100 % sin Claude. Actívalo solo si quieres que proponga carpetas según tus instrucciones.")
+        SettingsSection(state.text("Claude (Optional)", "Claude (Opcional)")) {
+            SettingsToggle(
+                state.text("Use Claude for complex organization", "Usar Claude para organizaciones complejas"),
+                isOn: $settings.claudeEnabled)
+            SettingsNote(state.text(
+                "Sillita is fully functional without Claude. Turn it on only if you want it to suggest folders based on your instructions.",
+                "Sillita funciona al 100 % sin Claude. Actívalo solo si quieres que proponga carpetas según tus instrucciones."))
 
             if settings.claudeEnabled {
-                SettingsRow("Conexión") {
-                    Picker("Conexión", selection: $settings.claudeBackend) {
-                        ForEach(ClaudeBackend.allCases) { Text($0.displayName).tag($0) }
+                SettingsRow(state.text("Connection", "Conexión")) {
+                    Picker(state.text("Connection", "Conexión"), selection: $settings.claudeBackend) {
+                        ForEach(ClaudeBackend.allCases) { Text($0.displayName(for: state.language)).tag($0) }
                     }
                     .pickerStyle(.menu)
                     .fixedSize()
                 }
                 if settings.claudeBackend == .cli { cliStatus } else { apiKeyFields }
-                SettingsRow("Modelo") {
-                    TextField("Modelo", text: $settings.claudeModel).warmField()
+                SettingsRow(state.text("Model", "Modelo")) {
+                    TextField(state.text("Model", "Modelo"), text: $settings.claudeModel).warmField()
                 }
                 HStack(spacing: 10) {
-                    Button("Probar conexión") { testConnection() }
+                    Button(state.text("Test connection", "Probar conexión")) { testConnection() }
                         .buttonStyle(.sillitaSecondary)
                         .disabled(isTesting)
                     if isTesting { ProgressView().controlSize(.small) }
@@ -123,46 +148,60 @@ private struct ClaudeSettingsSection: View {
         }
         .onChange(of: settings.claudeBackend) { testResult = nil }
         .onChange(of: settings.claudeModel) { testResult = nil }
+        // The message is in the language in which the test ran.
+        .onChange(of: settings.resolvedLanguage) { testResult = nil }
     }
 
     @ViewBuilder private var cliStatus: some View {
         if let availability = state.claudeAvailability {
             HStack {
                 if availability.isCLIAvailable {
-                    StatusBadge("Claude CLI detectado", symbol: "checkmark.circle.fill", color: .green)
+                    StatusBadge(state.text(
+                        "Claude CLI detected", "Claude CLI detectado"), symbol: "checkmark.circle.fill", color: .green)
                         .help(availability.cliPath ?? "")
                 } else {
-                    StatusBadge("No encontrado", symbol: "xmark.circle.fill", color: .red)
+                    StatusBadge(state.text("Not found", "No encontrado"), symbol: "xmark.circle.fill", color: .red)
                 }
                 Spacer()
-                Button("Volver a buscar") { Task { await state.refreshClaudeAvailability() } }
+                Button(state.text(
+                    "Search again", "Volver a buscar")) { Task { await state.refreshClaudeAvailability() } }
                     .buttonStyle(.sillitaLink)
             }
         } else {
-            StatusBadge("Buscando Claude CLI…", symbol: "magnifyingglass", color: SillitaTheme.secondaryInk)
+            StatusBadge(state.text(
+                "Looking for Claude CLI…", "Buscando Claude CLI…"), symbol: "magnifyingglass", color: SillitaTheme.secondaryInk)
         }
     }
 
     @ViewBuilder private var apiKeyFields: some View {
         let isSaved = state.claudeAvailability?.hasAPIKey == true
         HStack(spacing: 8) {
-            SecureField(isSaved ? "Clave guardada. Escribe otra para cambiarla" : "sk-ant-…", text: $apiKey)
+            SecureField(
+                isSaved
+                    ? state.text(
+                        "Key saved. Type another to replace it", "Clave guardada. Escribe otra para cambiarla")
+                    : "sk-ant-…",
+                text: $apiKey)
                 .warmField()
                 .onSubmit { saveKey() }
-            Button("Guardar") { saveKey() }
+            Button(state.text("Save", "Guardar")) { saveKey() }
                 .buttonStyle(.sillitaSecondary)
                 .disabled(trimmedKey.isEmpty)
         }
         HStack {
             if isSaved {
-                StatusBadge("Clave guardada en el Llavero", symbol: "checkmark.circle.fill", color: .green)
+                StatusBadge(state.text(
+                    "Key saved in the Keychain", "Clave guardada en el Llavero"), symbol: "checkmark.circle.fill", color: .green)
                 Spacer()
-                Button("Eliminar clave") {
-                    updateKeychain("Clave eliminada") { try KeychainStore().deleteAPIKey() }
+                Button(state.text("Delete key", "Eliminar clave")) {
+                    updateKeychain(state.text(
+                        "Key deleted", "Clave eliminada")) { try KeychainStore().deleteAPIKey() }
                 }
                 .buttonStyle(.sillitaLink)
             } else {
-                SettingsNote("La clave se guarda en el Llavero de macOS, nunca en un archivo.")
+                SettingsNote(state.text(
+                    "The key is stored in the macOS Keychain, never in a file.",
+                    "La clave se guarda en el Llavero de macOS, nunca en un archivo."))
             }
         }
     }
@@ -172,7 +211,7 @@ private struct ClaudeSettingsSection: View {
     private func saveKey() {
         let key = trimmedKey
         guard !key.isEmpty else { return }
-        updateKeychain("Clave guardada") { try KeychainStore().saveAPIKey(key) }
+        updateKeychain(state.text("Key saved", "Clave guardada")) { try KeychainStore().saveAPIKey(key) }
     }
 
     private func updateKeychain(_ message: String, _ change: () throws -> Void) {
@@ -183,7 +222,9 @@ private struct ClaudeSettingsSection: View {
             state.showToast(message)
             Task { await state.refreshClaudeAvailability() }
         } catch {
-            state.showToast("No se pudo actualizar el Llavero: \(error.localizedDescription)")
+            let detail = error.localizedDescription(for: state.language)
+            state.showToast(state.text(
+                "Couldn't update the Keychain: \(detail)", "No se pudo actualizar el Llavero: \(detail)"))
         }
     }
 
@@ -193,19 +234,21 @@ private struct ClaudeSettingsSection: View {
         let settings = state.settings
         let backend = settings.claudeBackend
         let model = settings.claudeModel
+        let language = settings.resolvedLanguage
         // Lets the user try a key before saving it.
         let key = backend == .api ? trimmedKey.nonEmpty : nil
         Task {
             let result: TestResult
             do {
                 result = .success(try await state.claudeOrganizer.testConnection(
-                    backend: backend, model: model, apiKeyOverride: key))
+                    backend: backend, model: model, apiKeyOverride: key, language: language))
             } catch {
-                result = .failure(error.localizedDescription)
+                result = .failure(error.localizedDescription(for: language))
             }
             isTesting = false
             // Ignore an answer about a configuration that is no longer the current one.
-            if backend == settings.claudeBackend, model == settings.claudeModel { testResult = result }
+            if backend == settings.claudeBackend, model == settings.claudeModel,
+               language == settings.resolvedLanguage { testResult = result }
         }
     }
 }

@@ -67,6 +67,20 @@ private let items = [makeItem("a.txt"), makeItem("b.txt")]
         }
     }
 
+    @Test func usesTheGivenLanguage() async throws {
+        let cli = MockCLI(CLIOutput(
+            exitCode: 0, stdout: #"{"groups": [{"folderName": "A", "itemIndices": [1]}]}"#, stderr: ""))
+        for (language, prompt, fallback) in [
+            (ResolvedLanguage.english, "You are an assistant", "Other"), (.spanish, "Eres un asistente", "Otros"),
+        ] {
+            let plan = try await organizer(cli).buildPlan(
+                for: items, destinationRoot: testRoot, backend: .cli, model: "", language: language)
+            #expect(plan.groups.map(\.folderName) == ["A", fallback])
+            #expect(cli.calls.last?.arguments[1].hasPrefix(prompt) == true)
+            #expect(cli.calls.last?.language == language)
+        }
+    }
+
     @Test func rejectsEmptyItemsWithoutLaunching() async {
         let cli = MockCLI(success)
         await #expect {
@@ -84,9 +98,12 @@ private let items = [makeItem("a.txt"), makeItem("b.txt")]
 
     @Test func testConnectionOnlyAsksForTheVersion() async throws {
         let cli = MockCLI(CLIOutput(exitCode: 0, stdout: "2.1.352 (Claude Code)\n", stderr: ""))
-        let message = try await organizer(cli).testConnection(backend: .cli, model: "opus")
-        #expect(message == "Claude CLI listo (v2.1.352)")
-        #expect(cli.calls.map(\.arguments) == [["--version"]])
+        let organizer = organizer(cli)
+        let spanish = try await organizer.testConnection(backend: .cli, model: "opus", language: .spanish)
+        #expect(spanish == "Claude CLI listo (v2.1.352)")
+        let english = try await organizer.testConnection(backend: .cli, model: "opus", language: .english)
+        #expect(english == "Claude CLI ready (v2.1.352)")
+        #expect(cli.calls.map(\.arguments) == [["--version"], ["--version"]])
     }
 
     @Test func detectsPathInOrder() {
@@ -179,13 +196,29 @@ private let items = [makeItem("a.txt"), makeItem("b.txt")]
         } throws: { if case ClaudeOrganizerError.invalidResponse = $0 { true } else { false } }
     }
 
-    @Test func testConnectionSendsShortPing() async throws {
+    @Test(arguments: [
+        (ResolvedLanguage.english, "Connected to Anthropic (claude-test)", "Reply with just OK"),
+        (.spanish, "Conectado a Anthropic (claude-test)", "Responde solo OK"),
+    ])
+    func testConnectionSendsShortPing(language: ResolvedLanguage, expected: String, ping: String) async throws {
         // A ping may be cut short; reaching the model is what matters.
         let key = MockURLProtocol.register(.init(body: message("OK", stopReason: "max_tokens")))
         let result = try await organizer.testConnection(
-            backend: .api, model: "claude-test", apiKeyOverride: key)
-        #expect(result == "Conectado a Anthropic (claude-test)")
+            backend: .api, model: "claude-test", apiKeyOverride: key, language: language)
+        #expect(result == expected)
         let body = try #require(MockURLProtocol.request(for: key)?.body)
-        #expect(String(decoding: body, as: UTF8.self).contains("Responde solo OK"))
+        #expect(String(decoding: body, as: UTF8.self).contains(ping))
+    }
+
+    @Test(arguments: [
+        (ResolvedLanguage.english, "Couldn't connect to Anthropic: the API key is invalid or was revoked (401)"),
+        (.spanish, "Error de conexión con Anthropic: la API Key no es válida o fue revocada (401)"),
+    ])
+    func localizesErrors(language: ResolvedLanguage, expected: String) async {
+        let key = MockURLProtocol.register(.init(status: 401))
+        await #expect {
+            try await organizer.testConnection(
+                backend: .api, model: "claude-test", apiKeyOverride: key, language: language)
+        } throws: { $0.localizedDescription(for: language) == expected }
     }
 }

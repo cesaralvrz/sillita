@@ -126,7 +126,7 @@ struct ChairWidgetView: View {
     }
 
     private var message: String? {
-        if interaction.isDropTargeted { return "Soltar en la silla" }
+        if interaction.isDropTargeted { return state.text("Drop on chair", "Soltar en la silla") }
         // The main window shows its own toast.
         return state.isWindowVisible ? nil : state.toastMessage
     }

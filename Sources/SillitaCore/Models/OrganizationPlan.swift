@@ -60,7 +60,7 @@ public struct OrganizationResult: Sendable {
     public var movedCount: Int
     /// Group folders that did not exist before.
     public var createdFolders: [URL]
-    /// Spanish, user-presentable messages, one per item or folder that failed.
+    /// User-presentable messages, one per item or folder that failed.
     public var errors: [String]
     /// Chair location → final location of every moved item.
     public var movedPairs: [(from: URL, to: URL)]

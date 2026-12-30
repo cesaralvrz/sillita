@@ -13,20 +13,20 @@ struct OverviewView: View {
                 isTargeted: state.isWindowDropTargeted, pulse: state.dropPulse)
             Spacer(minLength: 12).frame(maxHeight: 24)
 
-            Text(count == 0 ? "Tu silla está vacía" : "Tienes \(fileCount(count)) en la silla")
+            Text(headline(count: count))
                 .font(SillitaTheme.headline)
-            Text(state.storage.chairStage.statusSubtitle)
+            Text(state.storage.chairStage.statusSubtitle(for: state.language))
                 .font(.system(size: 14))
                 .foregroundStyle(SillitaTheme.secondaryInk)
                 .padding(.top, 5)
 
             HStack(spacing: 12) {
                 Button { state.activeTab = .files } label: {
-                    Text("Ver archivos").frame(maxWidth: .infinity)
+                    Text(state.text("View files", "Ver archivos")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.sillitaSecondary)
                 Button { state.activeTab = .organize } label: {
-                    Text("Recoger ✨").frame(maxWidth: .infinity)
+                    Text(state.text("Tidy up ✨", "Recoger ✨")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.sillitaPrimary)
                 .disabled(count == 0)
@@ -51,6 +51,12 @@ struct OverviewView: View {
         .animation(.easeOut(duration: 0.15), value: state.isWindowDropTargeted)
     }
 
+    private func headline(count: Int) -> String {
+        guard count > 0 else { return state.text("Your chair is empty", "Tu silla está vacía") }
+        let files = fileCount(count, state.language)
+        return state.text("You have \(files) on the chair", "Tienes \(files) en la silla")
+    }
+
     private var hint: some View {
         VStack(spacing: 7) {
             HStack(spacing: 6) {
@@ -60,9 +66,10 @@ struct OverviewView: View {
             .font(.system(size: 12))
             .foregroundStyle(SillitaTheme.secondaryInk)
             HStack(spacing: 14) {
-                Button("Recoger escritorio ahora") { state.sweepDesktop() }
+                Button(state.text("Collect Desktop now", "Recoger escritorio ahora")) { state.sweepDesktop() }
                 if state.lastOrganizationResult != nil {
-                    Button("Deshacer última organización") { state.undoLastOrganization() }
+                    Button(state.text(
+                        "Undo last tidy-up", "Deshacer última organización")) { state.undoLastOrganization() }
                 }
             }
             .buttonStyle(.sillitaLink)
@@ -75,8 +82,12 @@ struct OverviewView: View {
     }
 
     private var hintText: String {
-        if state.isCaptureBlocked { return "Sillita no tiene permiso para leer el Escritorio" }
+        if state.isCaptureBlocked {
+            return state.text(
+                "Sillita isn't allowed to read the Desktop", "Sillita no tiene permiso para leer el Escritorio")
+        }
         return state.settings.captureMode == .manual
-            ? "Arrastra archivos a la silla" : "Capturando automáticamente el Escritorio"
+            ? state.text("Drag files to the chair", "Arrastra archivos a la silla")
+            : state.text("Automatically capturing the Desktop", "Capturando automáticamente el Escritorio")
     }
 }

@@ -12,6 +12,11 @@ CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
+DESKTOP_USAGE_EN="Sillita needs access to the Desktop to collect the files you choose to keep on the chair."
+DOCUMENTS_USAGE_EN="Sillita needs access to Documents to organize your files into folders when you click Tidy up."
+DESKTOP_USAGE_ES="Sillita necesita acceso al Escritorio para capturar los archivos que decidas guardar en la silla."
+DOCUMENTS_USAGE_ES="Sillita necesita acceso a Documentos para organizar tus archivos en carpetas cuando pulses Recoger."
+
 echo "🔨 Compilando ${APP_NAME} (release)..."
 cd "$ROOT_DIR"
 swift build -c release
@@ -46,7 +51,12 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>es</string>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>es</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleExecutable</key>
@@ -74,12 +84,23 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSDesktopFolderUsageDescription</key>
-    <string>Sillita necesita acceso al Escritorio para capturar los archivos que decidas guardar en la silla.</string>
+    <string>${DESKTOP_USAGE_EN}</string>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>Sillita necesita acceso a Documentos para organizar tus archivos en carpetas cuando pulses Recoger.</string>
+    <string>${DOCUMENTS_USAGE_EN}</string>
 </dict>
 </plist>
 EOF
+
+# Permission prompts are shown by macOS, which takes their translations from these files.
+write_info_strings() {
+  mkdir -p "$RESOURCES_DIR/$1.lproj"
+  cat > "$RESOURCES_DIR/$1.lproj/InfoPlist.strings" <<EOF
+"NSDesktopFolderUsageDescription" = "$2";
+"NSDocumentsFolderUsageDescription" = "$3";
+EOF
+}
+write_info_strings en "$DESKTOP_USAGE_EN" "$DOCUMENTS_USAGE_EN"
+write_info_strings es "$DESKTOP_USAGE_ES" "$DOCUMENTS_USAGE_ES"
 
 printf "APPL????" > "$CONTENTS_DIR/PkgInfo"
 

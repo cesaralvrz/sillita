@@ -3,20 +3,20 @@ import SillitaCore
 
 /// Turns Claude's answer into an ``OrganizationPlan`` that contains every input item once.
 public enum ClaudeResponseParser {
-    static let fallbackFolderName = "Otros"
-
     /// - Parameters:
     ///   - response: Raw JSON, JSON surrounded by prose or code fences, or the envelope
     ///     printed by `claude --output-format json`.
     ///   - items: The items in the order given to ``ClaudePromptBuilder``.
+    ///   - language: Language of the fallback folder and of the errors.
     /// - Throws: ``ClaudeOrganizerError/invalidResponse(_:)``.
     public static func parse(
         _ response: String,
         items: [SillitaItem],
-        destinationRoot: URL
+        destinationRoot: URL,
+        language: ResolvedLanguage = .current
     ) throws -> OrganizationPlan {
         var text = response
-        if let envelope = CLIEnvelope(response) {
+        if let envelope = CLIEnvelope(response, language: language) {
             guard !envelope.isError else {
                 throw ClaudeOrganizerError.invalidResponse(excerpt(envelope.result))
             }
@@ -24,13 +24,16 @@ public enum ClaudeResponseParser {
         }
         guard let payload = findPayload(in: text) else {
             let detail = excerpt(text)
-            throw ClaudeOrganizerError.invalidResponse(
-                detail.isEmpty ? "respuesta vacía" : "no contiene un plan en JSON válido. \(detail)")
+            throw ClaudeOrganizerError.invalidResponse(detail.isEmpty
+                ? language.text("empty response", "respuesta vacía")
+                : language.text(
+                    "it doesn't contain a valid JSON plan. \(detail)",
+                    "no contiene un plan en JSON válido. \(detail)"))
         }
 
         let summary = payload.summary?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return OrganizationPlan(
-            groups: makeGroups(from: payload, items: items),
+            groups: makeGroups(from: payload, items: items, language: language),
             summary: summary.isEmpty ? nil : summary,
             source: .claude,
             destinationRoot: destinationRoot
@@ -38,7 +41,7 @@ public enum ClaudeResponseParser {
     }
 
     /// Makes a single, visible folder name out of whatever Claude proposed.
-    static func sanitizedFolderName(_ name: String) -> String {
+    static func sanitizedFolderName(_ name: String, language: ResolvedLanguage) -> String {
         let replaced = name
             .replacing(/[\/:]/, with: "-")
             .components(separatedBy: .controlCharacters.union(.newlines))
@@ -46,12 +49,14 @@ public enum ClaudeResponseParser {
         // Leading dots would mean a hidden folder or a relative path.
         let visible = replaced.drop { $0 == "." || $0.isWhitespace }
         let cleaned = visible.prefix(80).trimmingCharacters(in: .whitespaces)
-        return cleaned.isEmpty ? fallbackFolderName : cleaned
+        return cleaned.isEmpty ? FileCategory.other.displayName(for: language) : cleaned
     }
 
     // MARK: - Mapping
 
-    private static func makeGroups(from payload: Payload, items: [SillitaItem]) -> [OrganizationGroup] {
+    private static func makeGroups(
+        from payload: Payload, items: [SillitaItem], language: ResolvedLanguage
+    ) -> [OrganizationGroup] {
         var groups: [OrganizationGroup] = []
         // Same-named groups end up in the same folder, and macOS ignores case.
         func add(_ newItems: [SillitaItem], to folderName: String, reason: String?) {
@@ -71,10 +76,11 @@ public enum ClaudeResponseParser {
                 return items[index - 1]
             }
             let reason = group.reason?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            add(assigned, to: sanitizedFolderName(group.folderName), reason: reason.isEmpty ? nil : reason)
+            let folderName = sanitizedFolderName(group.folderName, language: language)
+            add(assigned, to: folderName, reason: reason.isEmpty ? nil : reason)
         }
-        add(unassigned.sorted().map { items[$0] }, to: fallbackFolderName,
-            reason: "Elementos que Claude no clasificó")
+        add(unassigned.sorted().map { items[$0] }, to: FileCategory.other.displayName(for: language),
+            reason: language.text("Items Claude didn't classify", "Elementos que Claude no clasificó"))
         return groups
     }
 
@@ -172,7 +178,7 @@ struct CLIEnvelope {
     let isError: Bool
 
     /// Returns `nil` if the text is not an envelope.
-    init?(_ text: String) {
+    init?(_ text: String, language: ResolvedLanguage) {
         guard let json = try? JSONSerialization.jsonObject(with: Data(text.utf8)) else { return nil }
         // Verbose mode prints an array of events that ends with the result.
         let object = json as? [String: Any]
@@ -183,7 +189,7 @@ struct CLIEnvelope {
         if let result = object["result"] as? String {
             self.result = result
         } else if isError {
-            result = object["subtype"] as? String ?? "error desconocido"
+            result = object["subtype"] as? String ?? language.text("unknown error", "error desconocido")
         } else {
             return nil
         }

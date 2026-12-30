@@ -2,17 +2,17 @@ import AppKit
 import Observation
 import SillitaCore
 
-enum FileSortOrder: String, CaseIterable, Identifiable {
+enum FileSortOrder: String, CaseIterable, Identifiable, LocalizedNaming {
     case recent, name, size, kind
 
     var id: String { rawValue }
 
-    var title: String {
+    func displayName(for language: ResolvedLanguage) -> String {
         switch self {
-        case .recent: "Recientes"
-        case .name: "Nombre"
-        case .size: "Tamaño"
-        case .kind: "Tipo"
+        case .recent: language.text("Recent", "Recientes")
+        case .name: language.text("Name", "Nombre")
+        case .size: language.text("Size", "Tamaño")
+        case .kind: language.text("Kind", "Tipo")
         }
     }
 }
@@ -30,7 +30,7 @@ final class FileListModel {
     @ObservationIgnored private var anchor: UUID?
 
     /// `items` must come sorted by most recent first, as the storage manager keeps them.
-    func visible(_ items: [SillitaItem]) -> [SillitaItem] {
+    func visible(_ items: [SillitaItem], language: ResolvedLanguage) -> [SillitaItem] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
         let filtered = items.filter {
             (category == nil || $0.category == category)
@@ -47,7 +47,8 @@ final class FileListModel {
             return filtered.sorted {
                 $0.category == $1.category
                     ? byName($0, $1)
-                    : $0.category.displayName.localizedStandardCompare($1.category.displayName) == .orderedAscending
+                    : $0.category.displayName(for: language)
+                        .localizedStandardCompare($1.category.displayName(for: language)) == .orderedAscending
             }
         }
     }
@@ -81,7 +82,7 @@ final class FileListModel {
 }
 
 extension AppState {
-    var visibleFiles: [SillitaItem] { fileList.visible(storage.items) }
+    var visibleFiles: [SillitaItem] { fileList.visible(storage.items, language: language) }
     /// Selected files the user can currently see, in list order.
     var selectedFiles: [SillitaItem] { visibleFiles.filter { fileList.selection.contains($0.id) } }
 

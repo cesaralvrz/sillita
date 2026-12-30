@@ -82,11 +82,11 @@ enum FileSystemSupport {
     }
 
     /// Turns an arbitrary (possibly AI-generated) label into one safe folder name.
-    static func sanitizedFolderName(_ name: String) -> String {
+    static func sanitizedFolderName(_ name: String, language: ResolvedLanguage = .current) -> String {
         let forbidden = CharacterSet(charactersIn: "/:").union(.controlCharacters)
         let cleaned = name.components(separatedBy: forbidden).joined(separator: "-")
         let trimmed = cleaned.trimmingCharacters(in: CharacterSet(charactersIn: ".-").union(.whitespaces))
-        return trimmed.isEmpty ? FileCategory.other.displayName : String(trimmed.prefix(80))
+        return trimmed.isEmpty ? FileCategory.other.displayName(for: language) : String(trimmed.prefix(80))
     }
 
     /// Deletes `directory` only if nothing but `.DS_Store` is left inside.

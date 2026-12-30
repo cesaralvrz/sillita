@@ -83,7 +83,8 @@ class FileDropHostView: NSView {
             let failure = error?.localizedDescription
             MainActor.assumeIsolated {
                 if let failure {
-                    state.showToast("No se pudo recibir el archivo: \(failure)")
+                    state.showToast(state.text(
+                        "Couldn't receive the file: \(failure)", "No se pudo recibir el archivo: \(failure)"))
                 } else {
                     state.addFiles([url], canUndo: false)
                 }
