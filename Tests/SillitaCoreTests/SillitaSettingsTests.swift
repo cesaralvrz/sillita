@@ -20,6 +20,7 @@ import Testing
             let settings = SillitaSettings(defaults: defaults)
             #expect(settings.appLanguage == .system)
             #expect(settings.resolvedLanguage == .resolve(preference: .system))
+            #expect(settings.appearance == .system)
             #expect(settings.captureMode == .manual)
             #expect(settings.chairPositionX == nil)
             #expect(settings.chairPositionY == nil)
@@ -39,6 +40,7 @@ import Testing
         try withDefaults { defaults in
             let settings = SillitaSettings(defaults: defaults)
             settings.appLanguage = .spanish
+            settings.appearance = .dark
             settings.captureMode = .autoDesktop
             settings.chairPositionX = 0
             settings.chairPositionY = -42.5
@@ -55,6 +57,7 @@ import Testing
             let reloaded = SillitaSettings(defaults: defaults)
             #expect(reloaded.appLanguage == .spanish)
             #expect(reloaded.resolvedLanguage == .spanish)
+            #expect(reloaded.appearance == .dark)
             #expect(reloaded.captureMode == .autoDesktop)
             #expect(reloaded.chairPositionX == 0)
             #expect(reloaded.chairPositionY == -42.5)
@@ -88,10 +91,26 @@ import Testing
         }
     }
 
+    @Test func appearanceChangesAreObservable() throws {
+        try withDefaults { defaults in
+            let settings = SillitaSettings(defaults: defaults)
+            let changed = OSAllocatedUnfairLock(initialState: false)
+            let before = withObservationTracking { settings.appearance } onChange: {
+                changed.withLock { $0 = true }
+            }
+            settings.appearance = .light
+            #expect(before == .system)
+            #expect(changed.withLock { $0 })
+            #expect(SillitaSettings(defaults: defaults).appearance == .light)
+        }
+    }
+
     @Test func invalidStoredValueFallsBack() throws {
         try withDefaults { defaults in
             defaults.set("gigante", forKey: "chairSize")
             #expect(SillitaSettings(defaults: defaults).chairSize == .medium)
+            defaults.set("sepia", forKey: "appearance")
+            #expect(SillitaSettings(defaults: defaults).appearance == .system)
         }
     }
 

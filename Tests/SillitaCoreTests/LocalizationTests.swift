@@ -44,6 +44,8 @@ import Testing
         }
         #expect(names(AppLanguagePreference.self, .english) == ["System", "English", "Español"])
         #expect(names(AppLanguagePreference.self, .spanish) == ["Sistema", "English", "Español"])
+        #expect(names(AppAppearancePreference.self, .english) == ["System", "Light", "Dark"])
+        #expect(names(AppAppearancePreference.self, .spanish) == ["Sistema", "Claro", "Oscuro"])
         #expect(names(ChairSize.self, .english) == ["Small", "Medium", "Large"])
         #expect(names(ChairSize.self, .spanish) == ["Pequeña", "Mediana", "Grande"])
         #expect(names(WindowLevelPreference.self, .english) == ["On the desktop", "Always visible"])

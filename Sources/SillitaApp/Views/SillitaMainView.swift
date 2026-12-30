@@ -80,14 +80,15 @@ struct SillitaMainView: View {
                     Button(state.text("Undo", "Deshacer")) { state.performToastUndo() }
                         .buttonStyle(.plain)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.95, green: 0.72, blue: 0.42))
+                        .foregroundStyle(SillitaTheme.bubbleAccent)
                 }
             }
-            .foregroundStyle(SillitaTheme.background)
+            .foregroundStyle(SillitaTheme.bubbleInk)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(SillitaTheme.ink, in: .rect(cornerRadius: 12))
-            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+            .background(SillitaTheme.bubbleFill, in: .rect(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(SillitaTheme.bubbleBorder) }
+            .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
             .padding(.horizontal, SillitaTheme.gutter)
             .padding(.bottom, toastInset)
             .onTapGesture { state.dismissToast() }

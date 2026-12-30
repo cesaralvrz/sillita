@@ -20,6 +20,7 @@ Sillita es una aplicación gratuita y open-source para macOS (macOS 14 Sonoma o 
 - **Recoger (organización en un clic)**:
   - **100 % local y sin IA**: Agrupa automáticamente en carpetas limpias (`Capturas`, `Imágenes`, `Documentos`, `Vídeos`, `Audio`, `Carpetas`, `Comprimidos`, `Código`, `Otros`) con vista previa, checkboxes, nombres editables y opción de **Deshacer**.
   - **Integración opcional con Claude**: Si quieres organizaciones más complejas (por proyecto, cliente, trabajo/personal…), puedes conectar tu **Claude CLI local** o una **API Key de Anthropic** (guardada de forma segura en el Llavero de macOS). Solo se envían nombres y metadatos, **nunca el contenido de tus archivos**.
+- **Modo claro y oscuro**: Sigue la apariencia de macOS por defecto, o elige *Claro* u *Oscuro* en Configuración.
 - **Sin App Store, sin cuentas, sin telemetría**: Tus archivos viven siempre en tu Mac (`~/Library/Application Support/Sillita/Chair`).
 
 ---

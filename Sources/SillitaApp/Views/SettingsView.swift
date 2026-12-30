@@ -21,6 +21,17 @@ struct SettingsView: View {
                     }
                 }
 
+                SettingsSection(state.text("Appearance", "Apariencia")) {
+                    SettingsRow(state.text("Theme", "Tema")) {
+                        Picker(state.text("Theme", "Tema"), selection: $settings.appearance) {
+                            ForEach(AppAppearancePreference.allCases) {
+                                Text($0.displayName(for: state.language)).tag($0)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                }
+
                 SettingsSection(state.text("Capture", "Captura")) {
                     Picker(state.text("Capture mode", "Modo de captura"), selection: $settings.captureMode) {
                         ForEach(CaptureMode.allCases) { Text($0.displayName(for: state.language)).tag($0) }
@@ -135,9 +146,9 @@ private struct ClaudeSettingsSection: View {
                 }
                 switch testResult {
                 case .success(let message):
-                    StatusBadge(message, symbol: "checkmark.circle.fill", color: .green)
+                    StatusBadge(message, symbol: "checkmark.circle.fill", color: SillitaTheme.success)
                 case .failure(let message):
-                    StatusBadge(message, symbol: "xmark.circle.fill", color: .red)
+                    StatusBadge(message, symbol: "xmark.circle.fill", color: SillitaTheme.failure)
                 case nil:
                     EmptyView()
                 }
@@ -157,10 +168,10 @@ private struct ClaudeSettingsSection: View {
             HStack {
                 if availability.isCLIAvailable {
                     StatusBadge(state.text(
-                        "Claude CLI detected", "Claude CLI detectado"), symbol: "checkmark.circle.fill", color: .green)
+                        "Claude CLI detected", "Claude CLI detectado"), symbol: "checkmark.circle.fill", color: SillitaTheme.success)
                         .help(availability.cliPath ?? "")
                 } else {
-                    StatusBadge(state.text("Not found", "No encontrado"), symbol: "xmark.circle.fill", color: .red)
+                    StatusBadge(state.text("Not found", "No encontrado"), symbol: "xmark.circle.fill", color: SillitaTheme.failure)
                 }
                 Spacer()
                 Button(state.text(
@@ -191,7 +202,7 @@ private struct ClaudeSettingsSection: View {
         HStack {
             if isSaved {
                 StatusBadge(state.text(
-                    "Key saved in the Keychain", "Clave guardada en el Llavero"), symbol: "checkmark.circle.fill", color: .green)
+                    "Key saved in the Keychain", "Clave guardada en el Llavero"), symbol: "checkmark.circle.fill", color: SillitaTheme.success)
                 Spacer()
                 Button(state.text("Delete key", "Eliminar clave")) {
                     updateKeychain(state.text(

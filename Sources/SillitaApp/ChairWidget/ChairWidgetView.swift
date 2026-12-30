@@ -73,11 +73,13 @@ struct CountBadge: View {
             .font(.system(size: fontSize, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .contentTransition(.numericText())
-            .foregroundStyle(SillitaTheme.background)
+            .foregroundStyle(SillitaTheme.onPrimary)
             .padding(.horizontal, fontSize * 0.6)
             .padding(.vertical, fontSize * 0.25)
-            .background(SillitaTheme.ink, in: .capsule)
-            .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+            .background(SillitaTheme.primaryFill, in: .capsule)
+            // Ring in the opposite tone, so the badge stands out on any wallpaper.
+            .overlay { Capsule().strokeBorder(SillitaTheme.onPrimary.opacity(0.35)) }
+            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
     }
 }
 
@@ -113,10 +115,12 @@ struct ChairWidgetView: View {
                     .font(.system(size: 11.5, weight: .medium))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .foregroundStyle(SillitaTheme.background)
+                    .foregroundStyle(SillitaTheme.bubbleInk)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
-                    .background(SillitaTheme.ink.opacity(0.92), in: .rect(cornerRadius: 12))
+                    .background(SillitaTheme.bubbleFill, in: .rect(cornerRadius: 12))
+                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(SillitaTheme.bubbleBorder) }
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
                     .padding(.horizontal, 4)
                     .padding(.top, 2)
                     .transition(.opacity.combined(with: .offset(y: 6)))

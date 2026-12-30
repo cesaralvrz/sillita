@@ -1,14 +1,59 @@
+import AppKit
+import SillitaCore
 import SwiftUI
 
+/// Warm palette of the app: parchment in light mode, espresso in dark mode.
+/// Every color adapts by itself to the appearance of the view or window that draws it.
 enum SillitaTheme {
     // MARK: Colors
-    static let background = Color(red: 0.980, green: 0.953, blue: 0.910)  // #FAF3E8
-    static let surface = Color(red: 0.949, green: 0.906, blue: 0.847)  // #F2E7D8
-    static let hairline = Color(red: 0.890, green: 0.835, blue: 0.765)  // #E3D5C3
-    static let buttonBorder = Color(red: 0.847, green: 0.788, blue: 0.714)  // #D8C9B6
-    static let ink = Color(red: 0.137, green: 0.122, blue: 0.114)  // #231F1D
-    static let secondaryInk = Color(red: 0.435, green: 0.396, blue: 0.369)  // #6F655E
-    static let accent = Color(red: 0.784, green: 0.490, blue: 0.196)  // #C87D32
+    static let windowBackground = dynamic(light: 0xFAF3E8, dark: 0x1E1B18)
+    static let background = Color(nsColor: windowBackground)
+    static let surface = color(light: 0xF2E7D8, dark: 0x2A2521)
+    static let hairline = color(light: 0xE3D5C3, dark: 0x3E3731)
+    static let ink = color(light: 0x231F1D, dark: 0xF5ECE0)
+    static let secondaryInk = color(light: 0x6F655E, dark: 0xADA296)
+    /// For icons, fills and outlines. Use ``accentInk`` for text.
+    static let accent = color(light: 0xC87D32, dark: 0xE09648)
+    /// Deeper than ``accent`` in light mode, where honey amber is too pale for small text.
+    static let accentInk = color(light: 0x8F5212, dark: 0xE09648)
+    static let success = color(light: 0x3F7A3A, dark: 0x8CBF7A)
+    static let failure = color(light: 0xB3392B, dark: 0xEB8E7A)
+
+    // Controls
+    /// Strongest contrast with the background: main buttons, active chips and the count badge.
+    static let primaryFill = color(light: 0x231F1D, dark: 0xF2E7D8)
+    static let primaryFillHover = color(light: 0x383431, dark: 0xFCF5EA)
+    static let onPrimary = color(light: 0xFAF3E8, dark: 0x1E1B18)
+    static let secondaryFill = color(light: 0xFAF3E8, dark: 0x2A2521)
+    static let secondaryFillHover = color(light: 0xF4EDE2, dark: 0x352F2A)
+    static let buttonBorder = color(light: 0xD8C9B6, dark: 0x4D443C)
+    /// Outline of an empty selection circle.
+    static let controlOutline = color(light: 0x968676, dark: 0x85796D)
+    static let fieldFill = color(light: 0xFFFFFF, lightAlpha: 0.55, dark: 0x171412)
+    static let rowHover = color(light: 0xF2E7D8, lightAlpha: 0.7, dark: 0x2A2521)
+    static let rowSelection = color(light: 0xC87D32, lightAlpha: 0.13, dark: 0xE09648, darkAlpha: 0.16)
+
+    // Messages that float over the window or the wallpaper; dark in both modes.
+    static let bubbleFill = color(light: 0x231F1D, dark: 0x3A332D)
+    static let bubbleBorder = color(light: 0xFAF3E8, lightAlpha: 0.2, dark: 0x5A5047)
+    static let bubbleInk = color(light: 0xFAF3E8, dark: 0xF5ECE0)
+    static let bubbleAccent = color(light: 0xF2B86B, dark: 0xF2B86B)
+
+    private static func color(
+        light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1
+    ) -> Color {
+        Color(nsColor: dynamic(light: light, lightAlpha: lightAlpha, dark: dark, darkAlpha: darkAlpha))
+    }
+
+    private static func dynamic(
+        light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1
+    ) -> NSColor {
+        let lightColor = NSColor(hex: light, alpha: lightAlpha)
+        let darkColor = NSColor(hex: dark, alpha: darkAlpha)
+        return NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? darkColor : lightColor
+        }
+    }
 
     // MARK: Typography
     static let headline = Font.system(size: 21, weight: .semibold, design: .rounded)
@@ -20,21 +65,42 @@ enum SillitaTheme {
     static let gutter: CGFloat = 20
 }
 
-/// Dark pill for the main action of a screen.
-struct SillitaPrimaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SillitaButtonBody(
-            configuration: configuration, foreground: SillitaTheme.background,
-            background: SillitaTheme.ink, border: .clear)
+private extension NSColor {
+    convenience init(hex: UInt32, alpha: CGFloat) {
+        self.init(
+            srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
     }
 }
 
-/// Cream pill with a border.
+extension AppAppearancePreference {
+    /// Value for `NSApplication.appearance`; `nil` follows macOS.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+/// High-contrast pill for the main action of a screen.
+struct SillitaPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        SillitaButtonBody(
+            configuration: configuration, foreground: SillitaTheme.onPrimary,
+            background: SillitaTheme.primaryFill, hoverBackground: SillitaTheme.primaryFillHover,
+            border: .clear)
+    }
+}
+
+/// Quiet pill with a border.
 struct SillitaSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         SillitaButtonBody(
             configuration: configuration, foreground: SillitaTheme.ink,
-            background: SillitaTheme.background, border: SillitaTheme.buttonBorder)
+            background: SillitaTheme.secondaryFill, hoverBackground: SillitaTheme.secondaryFillHover,
+            border: SillitaTheme.buttonBorder)
     }
 }
 
@@ -42,6 +108,7 @@ private struct SillitaButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let foreground: Color
     let background: Color
+    let hoverBackground: Color
     let border: Color
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var controlSize
@@ -55,11 +122,10 @@ private struct SillitaButtonBody: View {
             .padding(.horizontal, small ? 11 : 18)
             .padding(.vertical, small ? 5 : 9)
             .foregroundStyle(foreground)
-            .background(background, in: .rect(cornerRadius: small ? 8 : 11))
+            .background(isHovered && isEnabled ? hoverBackground : background, in: .rect(cornerRadius: small ? 8 : 11))
             .overlay {
                 RoundedRectangle(cornerRadius: small ? 8 : 11).strokeBorder(border)
             }
-            .brightness(isHovered && isEnabled ? (border == .clear ? 0.08 : -0.025) : 0)
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
             .contentShape(.rect)
             .onHover { isHovered = $0 }
@@ -97,7 +163,7 @@ struct SillitaLinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(SillitaTheme.accent)
+            .foregroundStyle(SillitaTheme.accentInk)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(.rect)
     }
@@ -152,7 +218,7 @@ extension View {
             .font(SillitaTheme.body)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(.white.opacity(0.55), in: .rect(cornerRadius: 9))
+            .background(SillitaTheme.fieldFill, in: .rect(cornerRadius: 9))
             .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(SillitaTheme.hairline) }
     }
 }

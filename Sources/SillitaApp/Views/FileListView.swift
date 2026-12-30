@@ -67,6 +67,7 @@ struct FileListView: View {
                 .font(.system(size: 12, weight: .medium))
         }
         .menuStyle(.borderlessButton)
+        .tint(SillitaTheme.accentInk)
         .fixedSize()
         .help(state.text("Sort", "Ordenar"))
     }
@@ -91,13 +92,13 @@ struct FileListView: View {
         return Button { state.fileList.category = category } label: {
             HStack(spacing: 5) {
                 Text(title)
-                Text(count, format: .number).opacity(0.6)
+                Text(count, format: .number).opacity(0.7)
             }
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(isActive ? SillitaTheme.background : SillitaTheme.ink)
+            .foregroundStyle(isActive ? SillitaTheme.onPrimary : SillitaTheme.ink)
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
-            .background(isActive ? SillitaTheme.ink : SillitaTheme.surface, in: .capsule)
+            .background(isActive ? SillitaTheme.primaryFill : SillitaTheme.surface, in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -168,7 +169,7 @@ private struct FileRow: View {
             Button { state.fileList.toggle(item.id) } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 15))
-                    .foregroundStyle(isSelected ? SillitaTheme.accent : SillitaTheme.buttonBorder)
+                    .foregroundStyle(isSelected ? SillitaTheme.accent : SillitaTheme.controlOutline)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
@@ -210,8 +211,8 @@ private struct FileRow: View {
     }
 
     private func background(isSelected: Bool) -> Color {
-        if isSelected { return SillitaTheme.accent.opacity(0.16) }
-        return isHovered ? SillitaTheme.surface.opacity(0.7) : .clear
+        if isSelected { return SillitaTheme.rowSelection }
+        return isHovered ? SillitaTheme.rowHover : .clear
     }
 
     private func click() {

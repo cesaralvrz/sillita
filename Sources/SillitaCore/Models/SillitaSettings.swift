@@ -59,6 +59,23 @@ public enum WindowLevelPreference: String, CaseIterable, Codable, Identifiable, 
     }
 }
 
+/// Light or dark look of the app.
+public enum AppAppearancePreference: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
+    /// Follows macOS, also when it switches by itself.
+    case system
+    case light, dark
+
+    public var id: String { rawValue }
+
+    public func displayName(for language: ResolvedLanguage) -> String {
+        switch self {
+        case .system: language.text("System", "Sistema")
+        case .light: language.text("Light", "Claro")
+        case .dark: language.text("Dark", "Oscuro")
+        }
+    }
+}
+
 /// How Sillita talks to Claude.
 public enum ClaudeBackend: String, CaseIterable, Codable, Identifiable, Sendable, LocalizedNaming {
     case cli, api
@@ -82,6 +99,9 @@ public final class SillitaSettings {
 
     public var appLanguage: AppLanguagePreference {
         didSet { defaults.set(appLanguage.rawValue, forKey: AppLanguagePreference.defaultsKey) }
+    }
+    public var appearance: AppAppearancePreference {
+        didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
     }
     public var captureMode: CaptureMode {
         didSet { defaults.set(captureMode.rawValue, forKey: Key.captureMode) }
@@ -146,6 +166,7 @@ public final class SillitaSettings {
 
         self.defaults = defaults
         appLanguage = value(AppLanguagePreference.defaultsKey, or: .system)
+        appearance = value(Key.appearance, or: .system)
         captureMode = value(Key.captureMode, or: .manual)
         chairPositionX = defaults.object(forKey: Key.chairPositionX) as? Double
         chairPositionY = defaults.object(forKey: Key.chairPositionY) as? Double
@@ -162,6 +183,7 @@ public final class SillitaSettings {
     }
 
     private enum Key {
+        static let appearance = "appearance"
         static let captureMode = "captureMode"
         static let chairPositionX = "chairPositionX"
         static let chairPositionY = "chairPositionY"

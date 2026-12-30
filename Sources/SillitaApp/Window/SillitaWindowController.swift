@@ -25,9 +25,8 @@ final class SillitaWindowController: NSObject, NSWindowDelegate {
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenNone]
-        // The palette is a fixed warm light one, also when the system is in dark mode.
-        window.appearance = NSAppearance(named: .aqua)
-        window.backgroundColor = NSColor(SillitaTheme.background)
+        // Shows through the transparent title bar. The appearance is inherited from `NSApp`.
+        window.backgroundColor = SillitaTheme.windowBackground
         window.contentMinSize = NSSize(width: 420, height: 500)
         window.contentMaxSize = NSSize(width: 640, height: 680)
         window.quickLook = state.quickLook
