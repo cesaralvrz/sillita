@@ -75,7 +75,7 @@ public enum ClaudeBackend: String, CaseIterable, Codable, Identifiable, Sendable
 @Observable
 public final class SillitaSettings {
     public static let defaultDestinationPath = "~/Documents/Sillita"
-    public static let defaultClaudeModel = "claude-sonnet-4-20250514"
+    public static let defaultClaudeModel = "claude-sonnet-5-5"
 
     public var captureMode: CaptureMode {
         didSet { defaults.set(captureMode.rawValue, forKey: Key.captureMode) }

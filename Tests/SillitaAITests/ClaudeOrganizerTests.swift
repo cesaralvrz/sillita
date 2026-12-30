@@ -138,7 +138,7 @@ private let items = [makeItem("a.txt"), makeItem("b.txt")]
         #expect(request.value(forHTTPHeaderField: "content-type") == "application/json")
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect(json["model"] as? String == "claude-test")
-        #expect(json["max_tokens"] as? Int == 2048)
+        #expect(json["max_tokens"] as? Int == 4096)
         let messages = try #require(json["messages"] as? [[String: String]])
         #expect(messages.count == 1)
         #expect(messages[0]["role"] == "user")

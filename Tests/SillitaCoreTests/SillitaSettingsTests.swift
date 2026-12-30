@@ -25,7 +25,7 @@ import Testing
             #expect(settings.organizationDestinationPath == "~/Documents/Sillita")
             #expect(!settings.claudeEnabled)
             #expect(settings.claudeBackend == .cli)
-            #expect(settings.claudeModel == "claude-sonnet-4-20250514")
+            #expect(settings.claudeModel == "claude-sonnet-5-5")
             #expect(settings.showMenuBarIcon)
             #expect(settings.soundEffectsEnabled)
         }

@@ -7,7 +7,7 @@ import SillitaCore
 public final class ClaudeOrganizer: Sendable {
     private static let requestTimeout: TimeInterval = 120
     private static let testTimeout: TimeInterval = 20
-    private static let maxTokens = 2048
+    private static let maxTokens = 4096
 
     private let session: URLSession
     private let keychain: KeychainStore
