@@ -13,8 +13,10 @@
 <br />
 <br />
 
+### [Try it in your browser at sillita.app ›](https://sillita.app)
+
 Free and open source. For macOS 14 and later.<br />
-[Download ›](https://github.com/cesaralvrz/sillita/releases/latest) &nbsp;·&nbsp; [Build from source ›](#build-from-source) &nbsp;·&nbsp; [Landing page ›](web/index.html)
+[Download ›](https://github.com/cesaralvrz/sillita/releases/latest) &nbsp;·&nbsp; [Build from source ›](#build-from-source)
 
 </div>
 
