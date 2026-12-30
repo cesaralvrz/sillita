@@ -25,9 +25,12 @@ const SPANISH = {
   "nav.download": "Descargar",
   "hero.eyebrow": "Gratis y de código abierto · macOS 14+",
   "hero.title": "El lugar para todo lo que aún no sabes dónde poner.",
-  "hero.lede": "Seguro que tienes una silla en tu cuarto donde se amontona la ropa hasta que te pones con ella. Sillita pone una en el escritorio de tu Mac, para capturas, descargas y borradores.",
-  "hero.download": "Descargar para macOS (.dmg)",
+  "hero.lede": "Ya conoces la silla donde se amontona la ropa. Sillita pone una en el escritorio de tu Mac, para capturas, descargas y borradores.",
+  "hero.download": "Descargar para macOS",
   "hero.github": "Ver en GitHub",
+  "video.label": "Vídeo de lanzamiento de Sillita",
+  "video.play": "Reproducir el vídeo de lanzamiento",
+  "demo.title": "Prueba la silla aquí mismo",
   "demo.label": "Demo interactiva del escritorio",
   "demo.files": "Archivos en el escritorio",
   "demo.skin": "Estilo de la silla",
@@ -58,16 +61,11 @@ const SPANISH = {
   "skin.wood.text": "Veta color miel y punto suave. Es la que viene puesta.",
   "skin.pixel.text": "Contornos gruesos y asiento trenzado, como salida de un cuarto de 16 bits.",
   "skin.clay.text": "Redonda, blandita y un poco torcida, como moldeada a mano.",
-  "ai.title": "Funciona sin conexión. Claude es opcional.",
-  "ai.local.title": "En tu Mac, de serie",
-  "ai.local.text": "Sillita ordena por tipo de archivo con reglas que se ejecutan en local. Puedes renombrar carpetas, desmarcar elementos y ver el resultado antes de mover nada.",
-  "ai.local.key": "Sin clave de API",
-  "ai.local.account": "Sin cuenta",
-  "ai.local.telemetry": "Sin telemetría",
-  "ai.claude.title": "Con Claude, si quieres",
-  "ai.claude.quote": "«Agrúpalos por cliente y deja aparte mis cosas personales.»",
-  "ai.claude.text": "Conecta el Claude CLI que ya usas o una clave de API de Anthropic, que se guarda en el Llavero de macOS. Claude solo recibe nombres y metadatos. El contenido de tus archivos nunca sale de tu Mac.",
-  "ai.claude.caption": "Lo que Claude ve de un archivo",
+  "ai.title": "Funciona al 100 % sin conexión — o conecta Claude para organizaciones complejas",
+  "ai.text": "Claude es opcional y solo actúa si se lo pides: «agrúpalos por cliente».",
+  "ai.cli": "Claude CLI",
+  "ai.key": "Clave de API en el Llavero",
+  "ai.metadata": "Solo metadatos — archivos en local",
   "details.title": "Como en casa en macOS",
   "details.space": "Espacio",
   "details.quicklook": "Pulsa Espacio para previsualizar cualquier archivo de la silla, igual que en Finder.",
@@ -198,6 +196,26 @@ themeToggle.addEventListener("click", () => {
   labelTheme();
 });
 systemDark.addEventListener("change", labelTheme);
+
+/* ---------- Launch video ---------- */
+
+// The markup has native controls, so the video still works without this script.
+const video = $("#launch-video"), playButton = $("#launch-play");
+video.controls = false;
+playButton.hidden = false;
+
+playButton.addEventListener("click", () => {
+  video.muted = false;
+  video.play().catch(() => {}); // If playback is refused, the native controls are there to retry.
+  video.focus({ preventScroll: true });
+});
+// Also covers playback started from a media key or the context menu.
+for (const type of ["play", "focus"]) {
+  video.addEventListener(type, () => {
+    video.controls = true;
+    playButton.hidden = true;
+  });
+}
 
 /* ---------- Desktop demo ---------- */
 

@@ -1,39 +1,68 @@
-# 🪑 Sillita
+<div align="center">
+
+<img src="web/assets/app-icon.png" alt="Sillita" width="96" height="96" />
+
+# Sillita
 
 **The spot for everything you don't know where to put yet.**
 
-Sillita is a free, open-source macOS app (macOS 14 Sonoma or later) inspired by *the bedroom chair* where clothes pile up until it's time to tidy up. It places a floating chair on your desktop that visually piles up with cozy clothes as you collect screenshots, photos, videos, documents, and folders — and whenever you're ready, click it to browse, preview, or organize everything in seconds.
+<br />
+
+<img src="docs/media/hero-bedroom.png" alt="Not dirty. Not clean. Chair." width="780" />
+
+<br />
+<br />
+
+Free and open source. For macOS 14 and later.<br />
+[Download ›](https://github.com/cesaralvrz/sillita/releases/latest) &nbsp;·&nbsp; [Build from source ›](#build-from-source) &nbsp;·&nbsp; [Landing page ›](web/index.html)
+
+</div>
 
 ---
 
-## ✨ Features
+## Out of sight. Until you're ready.
 
-- **Repositionable desktop chair**: Drag the chair anywhere on your screen (or across monitors). Position, size, and window level (*On desktop* or *Always on top*) are saved automatically.
-- **3 visual skins with 4 stages each**: Switch anytime in Settings between **Wood**, **Pixel**, and **Clay** — each visually fills up with clothes as files accumulate (`0`, `1–5`, `6–19`, `20+`) alongside a subtle counter badge.
-- **Two capture modes**:
-  - **Manual**: Drag and drop files or folders from Finder, Desktop, or your browser directly onto the chair, or click **Collect Desktop** whenever you want to sweep your desktop clean.
-  - **Automatic**: New files landing on `~/Desktop` are moved to the chair automatically (with smart debouncing so in-progress downloads and screenshots aren't interrupted).
-- **Built-in file explorer**:
-  - Instant search, category filter chips, and sorting.
-  - **Select all & bulk actions**: Select all visible files (or pick individual items) to preview, reveal in Finder, return to Desktop, or move to Trash in one click.
-  - **Native Quick Look**: Press `Space` or click the preview icon to inspect files natively.
-  - Drag files right back out of Sillita into Finder, Mail, Slack, or any other app.
-- **One-click Tidy up (Organize)**:
-  - **100% local & offline**: Automatically groups items into clean folders (`Screenshots`, `Images`, `Documents`, `Videos`, `Audio`, `Folders`, `Archives`, `Code`, `Other`) with checkboxes, editable folder names, live preview, and **Undo**.
-  - **Optional Claude integration**: Connect your local **Claude CLI** or an **Anthropic API Key** (stored securely in the macOS Keychain) for complex, instruction-driven organization (by project, client, work vs. personal, etc.). Only filenames and metadata are sent — **file contents never leave your Mac**.
-- **Native macOS polish**: Follows your macOS **Light / Dark** appearance and **English / Spanish** system language automatically (defaulting to English for other locales), with live overrides in Settings.
-- **No App Store, no accounts, no telemetry**: Your files stay locally on your Mac in `~/Library/Application Support/Sillita/Chair`.
+Drag any screenshot, PDF, video, or folder onto the chair — or turn on automatic mode so everything that lands on your Desktop moves there on its own. As files accumulate, the clothes pile up (`0` · `1–5` · `6–19` · `20+`) so you can *feel* when it's time to tidy up.
+
+<div align="center">
+<img src="docs/media/pile-up.gif" alt="Files flying into Sillita and piling up" width="760" />
+</div>
 
 ---
 
-## 📦 Download & Install
+## One click to tidy up.
 
-### From GitHub Releases (DMG)
-1. Download the latest `Sillita-<version>.dmg` from **Releases**.
+Click the chair to browse, search, Quick Look (`Space`), select all for bulk actions, or hit **Tidy up ✨**. Sillita groups everything locally into clean folders (`Screenshots`, `Documents`, `Videos`, `Other`, …) with full preview and **Undo**.
+
+<div align="center">
+<img src="docs/media/tidy-up.gif" alt="One click Tidy up in Sillita" width="760" />
+</div>
+
+---
+
+## Works offline. Optional Claude.
+
+Sillita works **100% locally with zero API keys**. If you want smarter, instruction-driven sorting (*"separate client work from personal"*), connect your local **Claude CLI** or an **Anthropic API Key** (stored in the macOS Keychain). Only filenames and metadata are sent — file contents never leave your Mac.
+
+---
+
+## Make it yours.
+
+Switch skins anytime between **Wood**, **Pixel**, and **Clay**. Sillita adapts automatically to macOS **Light & Dark** appearance and **English / Spanish** system language (defaulting to English), with live overrides in Settings.
+
+<div align="center">
+<img src="docs/media/skins-showcase.png" alt="Wood, Pixel, and Clay skins" width="760" />
+</div>
+
+---
+
+## Download
+
+1. Download the latest `Sillita-<version>.dmg` from [Releases](https://github.com/cesaralvrz/sillita/releases/latest).
 2. Open the `.dmg` and drag **Sillita.app** into **Applications**.
-3. Because Sillita is open-source and distributed outside the App Store, macOS Gatekeeper may ask for confirmation on first launch: **Right-click → Open** on `Sillita.app` (or allow it in *System Settings → Privacy & Security*).
+3. On first launch (outside the App Store), **Right-click → Open** on `Sillita.app` to allow it past Gatekeeper.
 
-### Build from Source
+## Build from source
 
 Requires **macOS 14.0+** and **Xcode 16+ / Swift 6.0+**.
 
@@ -41,32 +70,25 @@ Requires **macOS 14.0+** and **Xcode 16+ / Swift 6.0+**.
 git clone https://github.com/cesaralvrz/sillita.git
 cd sillita
 
-# Run unit tests
-swift test
-
-# Run in development mode
-swift run SillitaApp
-
-# Build Sillita.app in dist/Sillita.app
-./scripts/build-app.sh
-
-# Package installer in dist/Sillita-0.1.0.dmg
-./scripts/package-dmg.sh
+swift test                 # run all 91 unit tests
+swift run SillitaApp       # run in development
+./scripts/build-app.sh     # build dist/Sillita.app
+./scripts/package-dmg.sh   # package dist/Sillita-0.1.0.dmg
 ```
 
+<details>
+<summary>Project structure</summary>
+
+- `Sources/SillitaCore` — Models (`ChairStage`, `ChairSkin`, `SillitaItem`, `SillitaSettings`), persistent storage, debounced `DesktopWatcher`, and offline `LocalOrganizer`.
+- `Sources/SillitaAI` — Optional `ClaudeOrganizer` (local Claude CLI + Anthropic Messages API, Keychain storage, metadata-only prompts).
+- `Sources/SillitaApp` — Native macOS SwiftUI + AppKit app, floating desktop chair, Menu Bar extra, Quick Look, Light/Dark theme.
+- `web/` — Static landing page with interactive desktop chair demo.
+- `video/` — Hyperframes 16:9 launch video project.
+
+</details>
+
 ---
 
-## 🏗️ Architecture
-
-Structured as a clean Swift 6 package with three modules:
-
-- `Sources/SillitaCore`: Models (`ChairStage`, `ChairSkin`, `FileCategory`, `SillitaItem`, `SillitaSettings`, `AppLanguage`, `OrganizationPlan`), persistent file storage (`ChairStorageManager`), debounced desktop watcher (`DesktopWatcher`), and offline rule-based organizer (`LocalOrganizer`).
-- `Sources/SillitaAI`: Optional Claude integration (`ClaudeOrganizer` supporting both local Claude CLI and Anthropic Messages API, `KeychainStore`, metadata-only `ClaudePromptBuilder`, and `ClaudeResponseParser`).
-- `Sources/SillitaApp`: Native macOS SwiftUI + AppKit interface (`ChairPanelController`, `MenuBarController`, warm adaptive Light/Dark theme, Quick Look coordinator, and views).
-- `Tests/`: Swift Testing unit test suite (`SillitaCoreTests` and `SillitaAITests`).
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+<div align="center">
+MIT License · Made for messy macOS desktops.
+</div>
