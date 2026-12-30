@@ -1,0 +1,10 @@
+{
+  "name": "sillita-launch-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.82 preview",
+    "check": "npx --yes hyperframes@0.10.82 check",
+    "render": "npx --yes hyperframes@0.10.82 render . --fps 60 --quality delivery --output out/sillita-launch-16x9.mp4"
+  }
+}

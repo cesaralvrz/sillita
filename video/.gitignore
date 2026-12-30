@@ -1,0 +1,6 @@
+node_modules/
+out/
+renders/
+snapshots/
+.hyperframes/
+.DS_Store

@@ -1,0 +1,89 @@
+<!-- Scene 4: three skins, then the light-to-dark wipe. 5.7 s. Starts on the exact chair position scene 3 ends on. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #1e1b18; }
+    #root * { box-sizing: border-box; margin: 0; padding: 0; }
+    .k-world { position: absolute; inset: 0; background: var(--k-bg); color: var(--k-ink); font-family: Inter, sans-serif; }
+    #k-light { --k-bg: #faf3e8; --k-card: #f4eadb; --k-line: #e3d5c3; --k-ink: #231f1d; --k-soft: #6f655e; --k-amber: #b4611a; --k-accent: #c87d32; --k-shade: rgba(60, 38, 18, 0.3); }
+    #k-dark { --k-bg: #1e1b18; --k-card: #2a2521; --k-line: #3e3731; --k-ink: #f5ece0; --k-soft: #ada296; --k-amber: #e09648; --k-accent: #e09648; --k-shade: rgba(0, 0, 0, 0.55); }
+    .k-head { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: 900 124px/1.1 Nunito, sans-serif; letter-spacing: -0.035em; }
+    .k-head span { display: inline-block; }
+    .k-head .amber { color: var(--k-amber); }
+    .k-card { position: absolute; top: 272px; width: 480px; height: 590px; border-radius: 40px; background: var(--k-card); border: 2px solid var(--k-line); }
+    .k-name { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font: 800 42px/1.2 Nunito, sans-serif; }
+    .k-ring { position: absolute; inset: -2px; border-radius: 40px; border: 6px solid var(--k-accent); }
+    .k-chair { position: absolute; top: 290px; left: 660px; width: 600px; height: 600px; }
+    .k-chair img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .k-in { position: absolute; inset: 0; transform-origin: 50% 94%; }
+    .k-shadow { position: absolute; left: 90px; top: 520px; width: 420px; height: 70px; border-radius: 50%; background: radial-gradient(closest-side, var(--k-shade), transparent); }
+    .k-foot { position: absolute; left: 0; right: 0; top: 916px; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+    .k-foot i { font-style: normal; color: var(--k-soft); margin: 0 18px; }
+    #k-edge { position: absolute; left: 0; top: -100px; width: 14px; height: 1280px; background: #e09648; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="skins" data-width="1920" data-height="1080">
+    <div id="k-light" class="k-world"></div>
+    <div id="k-dark" class="k-world" data-layout-ignore></div>
+    <div id="k-edge" data-layout-ignore></div>
+  </div>
+  <script>
+    (() => {
+      const skins = [
+        { id: "clay", en: "Clay", es: "Arcilla", x: 510, base: "chair_clay_" },
+        { id: "wood", en: "Wood", es: "Madera", x: -510, base: "chair_" },
+        { id: "pixel", en: "Pixel", es: "Pixel", x: 0, base: "chair_pixel_" },
+      ];
+      // Same scene twice, in light English and dark Spanish; the wipe uncovers the second.
+      const world = (es) => `
+        <h2 class="k-head">${(es ? ["Hazla", "tuya."] : ["Make", "it", "yours."]).map((w, i, a) => `<span class="${i === a.length - 1 ? "amber" : ""}">${w}</span>`).join(" ")}</h2>
+        ${skins.map((s) => `<div class="k-card k-card-${s.id}" style="left:${720 + s.x}px"><div class="k-ring k-ring-${s.id}"></div><p class="k-name">${es ? s.es : s.en}</p></div>`).join("")}
+        ${skins.map((s) => `<div class="k-chair k-${s.id}"><div class="k-shadow"></div><div class="k-in"><img class="k-e" src="assets/${s.base}empty.png" alt=""><img class="k-m" src="assets/${s.base}medium.png" alt=""></div></div>`).join("")}
+        <p class="k-foot">Light &amp; Dark<i>·</i>English &amp; Spanish</p>`;
+      document.querySelector("#k-light").innerHTML = world(false);
+      document.querySelector("#k-dark").innerHTML = world(true);
+
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".k-m, .k-foot, .k-ring", { opacity: 0 });
+      gsap.set(".k-pixel, .k-clay", { opacity: 0 });
+
+      // wood slides to its card; the other two come out from behind it
+      const S = 0.7, rest = { y: -52, scale: S };
+      tl.fromTo(".k-wood", { x: 0, y: 0, scale: 1 }, { x: -510, ...rest, duration: 0.62, ease: "power3.inOut" }, 0.08);
+      tl.set(".k-pixel, .k-clay", { opacity: 1 }, 0.36);
+      tl.fromTo(".k-pixel", { x: -120, y: -30, scale: 0.55, rotation: -8 }, { x: 0, ...rest, rotation: 0, duration: 0.55, ease: "back.out(1.5)" }, 0.36);
+      tl.fromTo(".k-clay", { x: -120, y: -30, scale: 0.55, rotation: 8 }, { x: 510, ...rest, rotation: 0, duration: 0.7, ease: "power4.out" }, 0.42);
+      [["wood", 0.42], ["pixel", 0.5], ["clay", 0.58]].forEach(([id, t]) => tl.fromTo(`.k-card-${id}`, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, t));
+      ["#k-light", "#k-dark"].forEach((w) => tl.fromTo(`${w} .k-head span`, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "none", stagger: 0.08 }, 0.7));
+
+      // each skin gets picked, and fills up
+      [["wood", 1.3], ["pixel", 1.68], ["clay", 2.06]].forEach(([id, t], i) => {
+        tl.fromTo(`.k-ring-${id}`, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, t);
+        if (i < 2) tl.to(`.k-ring-${id}`, { opacity: 0, duration: 0.12, ease: "none" }, t + 0.36);
+        const el = `.k-${id} .k-in`;
+        tl.to(el, { scaleX: 1.08, scaleY: 0.88, duration: 0.09, ease: "power2.out" }, t).to(el, { scaleX: 0.97, scaleY: 1.05, duration: 0.13, ease: "sine.inOut" }, t + 0.09).to(el, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1, 0.5)" }, t + 0.22);
+        tl.to(`.k-${id} .k-m`, { opacity: 1, duration: 0.12, ease: "none" }, t + 0.03).to(`.k-${id} .k-e`, { opacity: 0, duration: 0.08, ease: "none" }, t + 0.12);
+      });
+
+      // diagonal wipe: x is where the edge meets the top of the frame, it leans 300px to the left at the bottom
+      const lean = 300, wipe = { x: 0 };
+      const draw = () => {
+        const x = wipe.x;
+        document.querySelector("#k-dark").style.clipPath = `polygon(0px 0px, ${x}px 0px, ${x - lean}px 1080px, 0px 1080px)`;
+      };
+      draw();
+      tl.fromTo(wipe, { x: 0 }, { x: 2240, duration: 0.95, ease: "power2.inOut", onUpdate: draw }, 2.75);
+      tl.set("#k-edge", { opacity: 1 }, 2.75); // hidden until the wipe starts
+      const ang = (Math.atan2(lean, 1080) * 180) / Math.PI;
+      tl.fromTo("#k-edge", { x: -157, rotation: ang }, { x: 2083, rotation: ang, duration: 0.95, ease: "power2.inOut" }, 2.75);
+      tl.fromTo("#k-dark .k-foot", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "none" }, 3.5);
+
+      // the three gather where the app icon will appear
+      tl.to(".k-head span, .k-foot", { opacity: 0, filter: "blur(9px)", duration: 0.18, ease: "none" }, 5.05);
+      tl.to(".k-card", { opacity: 0, scale: 0.92, duration: 0.22, ease: "power2.in" }, 5.08);
+      ["wood", "pixel", "clay"].forEach((id, i) => {
+        tl.to(`.k-${id}`, { x: 0, y: -280, scale: 0.12, duration: 0.46, ease: "power3.in" }, 5.12 + i * 0.03);
+        tl.to(`.k-${id}`, { opacity: 0, duration: 0.05, ease: "none" }, 5.55 + i * 0.03);
+      });
+      window.__timelines["skins"] = tl;
+    })();
+  </script>
+</template>
