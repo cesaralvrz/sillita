@@ -21,15 +21,36 @@ struct OverviewView: View {
                 .foregroundStyle(SillitaTheme.secondaryInk)
                 .padding(.top, 5)
 
-            HStack(spacing: 12) {
-                Button { state.activeTab = .files } label: {
-                    Text(state.text("View files", "Ver archivos")).frame(maxWidth: .infinity)
+            VStack(spacing: 10) {
+                HStack(spacing: 12) {
+                    Button { state.activeTab = .files } label: {
+                        Text(state.text("View files", "Ver archivos")).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.sillitaSecondary)
+
+                    if count == 0 {
+                        Button { state.sweepDesktop() } label: {
+                            Text(state.text("Collect Desktop", "Recoger escritorio")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.sillitaPrimary)
+                    } else {
+                        Button { state.activeTab = .organize } label: {
+                            Text(state.text("Tidy up ✨", "Recoger ✨")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.sillitaPrimary)
+                    }
                 }
-                .buttonStyle(.sillitaSecondary)
-                Button { state.activeTab = .organize } label: {
-                    Text(state.text("Tidy up ✨", "Recoger ✨")).frame(maxWidth: .infinity)
+                if count > 0 {
+                    Button { state.sweepDesktop() } label: {
+                        Label(
+                            state.text("Collect Desktop", "Recoger escritorio"),
+                            systemImage: "arrow.down.to.line"
+                        )
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.sillitaSecondary)
+                    .controlSize(.small)
                 }
-                .buttonStyle(.sillitaPrimary)
             }
             .frame(maxWidth: 320)
             .padding(.top, 22)
@@ -65,14 +86,11 @@ struct OverviewView: View {
             }
             .font(.system(size: 12))
             .foregroundStyle(SillitaTheme.secondaryInk)
-            HStack(spacing: 14) {
-                Button(state.text("Collect Desktop now", "Recoger escritorio ahora")) { state.sweepDesktop() }
-                if state.lastOrganizationResult != nil {
-                    Button(state.text(
-                        "Undo last tidy-up", "Deshacer última organización")) { state.undoLastOrganization() }
-                }
+            if state.lastOrganizationResult != nil {
+                Button(state.text(
+                    "Undo last tidy-up", "Deshacer última organización")) { state.undoLastOrganization() }
+                    .buttonStyle(.sillitaLink)
             }
-            .buttonStyle(.sillitaLink)
         }
     }
 

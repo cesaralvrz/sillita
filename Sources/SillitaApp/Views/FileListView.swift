@@ -32,6 +32,7 @@ struct FileListView: View {
             if visible.isEmpty {
                 emptyState
             } else {
+                selectionHeader(visible: visible, selected: selected)
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 2) {
@@ -45,7 +46,7 @@ struct FileListView: View {
                     }
                 }
             }
-            if !selected.isEmpty { actionBar(selected) }
+            if !selected.isEmpty { actionBar(selected, visibleCount: visible.count) }
         }
         .onChange(of: selected.map(\.url)) { _, urls in state.quickLook.update(urls) }
         .onChange(of: state.storage.items.map(\.id)) { _, ids in
@@ -105,15 +106,54 @@ struct FileListView: View {
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
+    private func selectionHeader(visible: [SillitaItem], selected: [SillitaItem]) -> some View {
+        let visibleIDs = Set(visible.map(\.id))
+        let selectedVisibleCount = visibleIDs.intersection(state.fileList.selection).count
+        let allSelected = !visible.isEmpty && selectedVisibleCount == visible.count
+
+        return HStack(spacing: 8) {
+            Button {
+                if allSelected {
+                    state.fileList.selection.subtract(visibleIDs)
+                } else {
+                    state.fileList.selection.formUnion(visibleIDs)
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: allSelected ? "checkmark.circle.fill" : (selectedVisibleCount > 0 ? "minus.circle.fill" : "circle"))
+                        .font(.system(size: 14))
+                        .foregroundStyle(selectedVisibleCount > 0 ? SillitaTheme.accent : SillitaTheme.controlOutline)
+                    Text(allSelected
+                        ? state.text("Deselect all", "Deseleccionar todo")
+                        : state.text("Select all", "Seleccionar todo"))
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(SillitaTheme.ink)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+
+            Spacer()
+
+            Text(fileCount(visible.count, state.language))
+                .font(.system(size: 11.5))
+                .foregroundStyle(SillitaTheme.secondaryInk)
+        }
+        .padding(.horizontal, SillitaTheme.gutter)
+        .padding(.bottom, 6)
+    }
+
     private var emptyState: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             if state.storage.items.isEmpty {
                 Text(state.text("Your chair is empty", "Tu silla está vacía")).font(SillitaTheme.title)
                 Text(state.text(
                     "Drag files here or collect the Desktop.", "Arrastra archivos aquí o recoge el Escritorio."))
                     .foregroundStyle(SillitaTheme.secondaryInk)
-                Button(state.text("Collect Desktop now", "Recoger escritorio ahora")) { state.sweepDesktop() }
-                    .buttonStyle(.sillitaLink)
+                Button(state.text("Collect Desktop", "Recoger escritorio")) { state.sweepDesktop() }
+                    .buttonStyle(.sillitaPrimary)
+                    .controlSize(.small)
+                    .padding(.top, 4)
             } else {
                 Text(state.text("No results", "Sin resultados")).font(SillitaTheme.title)
                 Text(state.text("Try another name or category.", "Prueba con otro nombre o categoría."))
@@ -124,7 +164,7 @@ struct FileListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func actionBar(_ selected: [SillitaItem]) -> some View {
+    private func actionBar(_ selected: [SillitaItem], visibleCount: Int) -> some View {
         VStack(spacing: 9) {
             HStack {
                 Text(selected.count == 1
@@ -132,7 +172,13 @@ struct FileListView: View {
                     : state.text("\(selected.count) selected", "\(selected.count) seleccionados"))
                     .foregroundStyle(SillitaTheme.secondaryInk)
                 Spacer()
-                Button(state.text("Clear selection", "Quitar selección")) { state.fileList.selection = [] }
+                if selected.count < visibleCount {
+                    Button(state.text("Select all", "Seleccionar todo")) {
+                        state.fileList.selection.formUnion(state.visibleFiles.map(\.id))
+                    }
+                    .buttonStyle(.sillitaLink)
+                }
+                Button(state.text("Clear", "Quitar")) { state.fileList.selection = [] }
                     .buttonStyle(.sillitaLink)
             }
             .font(.system(size: 12))
@@ -140,12 +186,16 @@ struct FileListView: View {
                 Button { state.quickLook.show(selected.map(\.url)) } label: {
                     Label(state.text("Quick Look", "Vista rápida"), systemImage: "eye")
                 }
+                Button { state.revealInFinder(selected) } label: {
+                    Label("Finder", systemImage: "folder")
+                }
                 Button { state.restore(selected) } label: {
                     Label(state.text(
-                        "Return to Desktop", "Devolver al escritorio"), systemImage: "arrow.uturn.backward")
+                        "Desktop", "Escritorio"), systemImage: "arrow.uturn.backward")
                 }
                 Button { state.trash(selected) } label: {
                     Label(state.text("Trash", "Papelera"), systemImage: "trash")
+                        .foregroundStyle(SillitaTheme.failure)
                 }
             }
             .buttonStyle(.sillitaSecondary)
