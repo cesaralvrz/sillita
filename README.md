@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="web/assets/app-icon.png" alt="Sillita" width="96" height="96" />
-
-# Sillita
-
-**The spot for everything you don't know where to put yet.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/title-dark.png" />
+  <img src="docs/media/title-light.png" alt="Sillita. The spot for everything you don't know where to put yet." width="700" />
+</picture>
 
 <br />
+<br />
 
-<img src="docs/media/hero-bedroom.png" alt="Not dirty. Not clean. Chair." width="780" />
+<img src="docs/media/hero-desktop.png" alt="A Mac desktop with files flying onto a wooden chair piled with clothes. A badge shows 12 files on the chair." width="100%" />
 
 <br />
 <br />
