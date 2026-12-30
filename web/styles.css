@@ -32,7 +32,7 @@
   --coral: #D97757;
   --shadow: 35 31 29;
 
-  --display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
@@ -95,9 +95,9 @@ body {
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 575; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 6.1vw, 4.75rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.02em; font-stretch: 96%; }
-h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.012em; font-stretch: 96%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; font-variation-settings: "opsz" 72; }
+h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.025em; }
 h3 { font-size: 1.3125rem; line-height: 1.25; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
