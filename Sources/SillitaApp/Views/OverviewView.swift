@@ -29,7 +29,6 @@ struct OverviewView: View {
                     Text(state.text("Tidy up ✨", "Recoger ✨")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.sillitaPrimary)
-                .disabled(count == 0)
             }
             .frame(maxWidth: 320)
             .padding(.top, 22)

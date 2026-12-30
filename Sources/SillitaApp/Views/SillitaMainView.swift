@@ -55,9 +55,8 @@ struct SillitaMainView: View {
     private var title: String {
         switch state.activeTab {
         case .settings: state.text("Settings", "Configuración")
-        case .files where !state.storage.items.isEmpty: state.text(
-            "The Chair (\(state.storage.items.count))", "La Silla (\(state.storage.items.count))")
-        default: state.text("The Chair", "La Silla")
+        case .files where !state.storage.items.isEmpty: "Sillita (\(state.storage.items.count))"
+        default: "Sillita"
         }
     }
 

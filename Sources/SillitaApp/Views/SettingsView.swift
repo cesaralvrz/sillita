@@ -118,7 +118,13 @@ private struct ClaudeSettingsSection: View {
 
     var body: some View {
         @Bindable var settings = state.settings
-        SettingsSection(state.text("Claude (Optional)", "Claude (Opcional)")) {
+        SettingsSection {
+            HStack(spacing: 7) {
+                ClaudeLogo()
+                    .frame(width: 17, height: 17)
+                Text("Claude").font(SillitaTheme.title)
+            }
+        } content: {
             SettingsToggle(
                 state.text("Use Claude for complex organization", "Usar Claude para organizaciones complejas"),
                 isOn: $settings.claudeEnabled)
@@ -266,23 +272,77 @@ private struct ClaudeSettingsSection: View {
 
 // MARK: - Building blocks
 
-private struct SettingsSection<Content: View>: View {
-    private let title: String
+private struct SettingsSection<Header: View, Content: View>: View {
+    private let header: Header
     private let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
+    init(@ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+        self.header = header()
+        self.content = content()
+    }
+
+    init(_ title: String, @ViewBuilder content: () -> Content) where Header == Text {
+        self.header = Text(title).font(SillitaTheme.title)
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(SillitaTheme.title)
+            header
             VStack(alignment: .leading, spacing: 12) { content }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .warmCard()
         }
+    }
+}
+
+/// Vector mark inspired by Claude's coral starburst emblem.
+private struct ClaudeLogo: View {
+    private static let coral = Color(red: 0.851, green: 0.467, blue: 0.341)
+
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Self.starburstPath(in: size), with: .color(Self.coral))
+        }
+        .accessibilityHidden(true)
+    }
+
+    private static func starburstPath(in size: CGSize) -> Path {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let radius = min(size.width, size.height) / 2
+        let rayCount = 12
+        var path = Path()
+
+        for index in 0..<rayCount {
+            let angle = Double(index) * (2.0 * .pi / Double(rayCount)) - (.pi / 2.0)
+            let isMajor = index.isMultiple(of: 2)
+            let outer = radius * (isMajor ? 0.96 : 0.80)
+            let inner = radius * 0.20
+            let halfWidth = radius * (isMajor ? 0.085 : 0.07)
+            let cosA = CGFloat(cos(angle))
+            let sinA = CGFloat(sin(angle))
+            let perpX = -sinA * halfWidth
+            let perpY = cosA * halfWidth
+
+            let p1 = CGPoint(x: center.x + cosA * inner + perpX, y: center.y + sinA * inner + perpY)
+            let p2 = CGPoint(x: center.x + cosA * outer + perpX * 0.45, y: center.y + sinA * outer + perpY * 0.45)
+            let tip = CGPoint(x: center.x + cosA * (outer + radius * 0.03), y: center.y + sinA * (outer + radius * 0.03))
+            let p3 = CGPoint(x: center.x + cosA * outer - perpX * 0.45, y: center.y + sinA * outer - perpY * 0.45)
+            let p4 = CGPoint(x: center.x + cosA * inner - perpX, y: center.y + sinA * inner - perpY)
+
+            path.move(to: p1)
+            path.addLine(to: p2)
+            path.addQuadCurve(to: p3, control: tip)
+            path.addLine(to: p4)
+            path.closeSubpath()
+        }
+
+        let hubRadius = radius * 0.24
+        path.addEllipse(in: CGRect(
+            x: center.x - hubRadius, y: center.y - hubRadius,
+            width: hubRadius * 2, height: hubRadius * 2))
+        return path
     }
 }
 

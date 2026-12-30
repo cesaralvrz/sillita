@@ -18,9 +18,7 @@ final class SillitaWindowController: NSObject, NSWindowDelegate {
             backing: .buffered, defer: true)
         super.init()
 
-        trackChanges({ [settings = state.settings] in settings.resolvedLanguage }) { [weak self] in
-            self?.window.title = $0.text("The Chair", "La Silla")
-        }
+        window.title = "Sillita"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false

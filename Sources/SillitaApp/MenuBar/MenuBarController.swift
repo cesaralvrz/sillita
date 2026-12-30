@@ -15,7 +15,7 @@ enum SillitaMenu {
             ActionMenuItem(language.text(
                 "View files (\(count))", "Ver archivos (\(count))"), symbol: "list.bullet") { state.open(.files) },
             ActionMenuItem(language.text(
-                "Tidy up and organize", "Recoger y organizar"), symbol: "sparkles", isEnabled: count > 0) {
+                "Tidy up and organize", "Recoger y organizar"), symbol: "sparkles") {
                 state.open(.organize)
             },
             .separator(),
