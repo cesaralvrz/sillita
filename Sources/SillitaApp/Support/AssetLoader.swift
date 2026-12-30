@@ -30,8 +30,11 @@ enum AssetLoader {
         return nil
     }
 
-    static func chair(_ stage: ChairStage) -> NSImage {
-        image(named: stage.assetName) ?? symbol("chair.lounge.fill", fallback: "chair.fill")
+    /// Falls back to the classic illustration, and then to a symbol, when the skin's one is missing.
+    static func chair(_ stage: ChairStage, skin: ChairSkin = .classic) -> NSImage {
+        image(named: stage.assetName(for: skin))
+            ?? image(named: stage.assetName(for: .classic))
+            ?? symbol("chair.lounge.fill", fallback: "chair.fill")
     }
 
     static func symbol(_ name: String, fallback: String) -> NSImage {

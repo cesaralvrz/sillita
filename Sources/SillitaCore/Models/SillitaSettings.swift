@@ -113,6 +113,9 @@ public final class SillitaSettings {
     public var chairPositionY: Double? {
         didSet { defaults.set(chairPositionY, forKey: Key.chairPositionY) }
     }
+    public var chairSkin: ChairSkin {
+        didSet { defaults.set(chairSkin.rawValue, forKey: Key.chairSkin) }
+    }
     public var chairSize: ChairSize {
         didSet { defaults.set(chairSize.rawValue, forKey: Key.chairSize) }
     }
@@ -170,6 +173,7 @@ public final class SillitaSettings {
         captureMode = value(Key.captureMode, or: .manual)
         chairPositionX = defaults.object(forKey: Key.chairPositionX) as? Double
         chairPositionY = defaults.object(forKey: Key.chairPositionY) as? Double
+        chairSkin = value(Key.chairSkin, or: .classic)
         chairSize = value(Key.chairSize, or: .medium)
         windowLevel = value(Key.windowLevel, or: .desktop)
         launchAtLogin = bool(Key.launchAtLogin, or: false)
@@ -187,6 +191,7 @@ public final class SillitaSettings {
         static let captureMode = "captureMode"
         static let chairPositionX = "chairPositionX"
         static let chairPositionY = "chairPositionY"
+        static let chairSkin = "chairSkin"
         static let chairSize = "chairSize"
         static let windowLevel = "windowLevel"
         static let launchAtLogin = "launchAtLogin"

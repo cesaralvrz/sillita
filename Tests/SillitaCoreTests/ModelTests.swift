@@ -16,6 +16,15 @@ import Testing
             == ["chair_empty", "chair_light", "chair_medium", "chair_overflow"])
         #expect(Set(ChairStage.allCases.map(\.statusSubtitle)).count == 4)
     }
+
+    @Test(arguments: [
+        (ChairSkin.classic, ["chair_empty", "chair_light", "chair_medium", "chair_overflow"]),
+        (.pixel, ["chair_pixel_empty", "chair_pixel_light", "chair_pixel_medium", "chair_pixel_overflow"]),
+        (.clay, ["chair_clay_empty", "chair_clay_light", "chair_clay_medium", "chair_clay_overflow"]),
+    ])
+    func skinAssetNames(skin: ChairSkin, expected: [String]) {
+        #expect(ChairStage.allCases.map { $0.assetName(for: skin) } == expected)
+    }
 }
 
 @Suite struct FileCategoryTests {

@@ -1,10 +1,24 @@
 import SillitaCore
 import SwiftUI
 
+/// Chair image that fills the space it is given. Pixel art keeps its hard edges.
+struct ChairImage: View {
+    let stage: ChairStage
+    let skin: ChairSkin
+
+    var body: some View {
+        Image(nsImage: AssetLoader.chair(stage, skin: skin))
+            .resizable()
+            .interpolation(skin == .pixel ? .none : .high)
+            .scaledToFit()
+    }
+}
+
 /// Chair illustration that cross-fades between stages, bounces when something lands on it
 /// and glows while files hover over it. Shared by the desktop widget and the main window.
 struct ChairIllustration: View {
     let stage: ChairStage
+    let skin: ChairSkin
     let count: Int
     let dimension: CGFloat
     let isTargeted: Bool
@@ -20,11 +34,8 @@ struct ChairIllustration: View {
                 .scaleEffect(1.2)
                 .opacity(isTargeted ? 1 : 0)
 
-            Image(nsImage: AssetLoader.chair(stage))
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .id(stage)
+            ChairImage(stage: stage, skin: skin)
+                .id(stage.assetName(for: skin))
                 .transition(.opacity)
                 .shadow(color: .black.opacity(0.24), radius: dimension * 0.045, y: dimension * 0.035)
                 .keyframeAnimator(initialValue: Bounce(), trigger: pulse) { view, bounce in
@@ -55,6 +66,7 @@ struct ChairIllustration: View {
         .scaleEffect(isTargeted ? 1.07 : 1)
         .animation(.spring(duration: 0.3, bounce: 0.35), value: isTargeted)
         .animation(.easeInOut(duration: 0.35), value: stage)
+        .animation(.easeInOut(duration: 0.35), value: skin)
         .animation(.spring(duration: 0.3), value: count)
     }
 
@@ -102,6 +114,7 @@ struct ChairWidgetView: View {
     var body: some View {
         ChairIllustration(
             stage: state.storage.chairStage,
+            skin: state.settings.chairSkin,
             count: state.storage.items.count,
             dimension: state.settings.chairSize.dimension,
             isTargeted: interaction.isDropTargeted,

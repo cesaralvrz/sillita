@@ -9,7 +9,8 @@ struct OverviewView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ChairIllustration(
-                stage: state.storage.chairStage, count: count, dimension: 230,
+                stage: state.storage.chairStage, skin: state.settings.chairSkin,
+                count: count, dimension: 230,
                 isTargeted: state.isWindowDropTargeted, pulse: state.dropPulse)
             Spacer(minLength: 12).frame(maxHeight: 24)
 

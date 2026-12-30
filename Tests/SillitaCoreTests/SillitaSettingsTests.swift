@@ -24,6 +24,7 @@ import Testing
             #expect(settings.captureMode == .manual)
             #expect(settings.chairPositionX == nil)
             #expect(settings.chairPositionY == nil)
+            #expect(settings.chairSkin == .classic)
             #expect(settings.chairSize == .medium)
             #expect(settings.windowLevel == .desktop)
             #expect(!settings.launchAtLogin)
@@ -44,6 +45,7 @@ import Testing
             settings.captureMode = .autoDesktop
             settings.chairPositionX = 0
             settings.chairPositionY = -42.5
+            settings.chairSkin = .clay
             settings.chairSize = .large
             settings.windowLevel = .floating
             settings.launchAtLogin = true
@@ -61,6 +63,8 @@ import Testing
             #expect(reloaded.captureMode == .autoDesktop)
             #expect(reloaded.chairPositionX == 0)
             #expect(reloaded.chairPositionY == -42.5)
+            #expect(reloaded.chairSkin == .clay)
+            #expect(defaults.string(forKey: "chairSkin") == "clay")
             #expect(reloaded.chairSize == .large)
             #expect(reloaded.windowLevel == .floating)
             #expect(reloaded.launchAtLogin)
@@ -105,8 +109,24 @@ import Testing
         }
     }
 
+    @Test func chairSkinChangesAreObservable() throws {
+        try withDefaults { defaults in
+            let settings = SillitaSettings(defaults: defaults)
+            let changed = OSAllocatedUnfairLock(initialState: false)
+            let before = withObservationTracking { settings.chairSkin } onChange: {
+                changed.withLock { $0 = true }
+            }
+            settings.chairSkin = .pixel
+            #expect(before == .classic)
+            #expect(changed.withLock { $0 })
+            #expect(settings.chairSkin == .pixel)
+        }
+    }
+
     @Test func invalidStoredValueFallsBack() throws {
         try withDefaults { defaults in
+            defaults.set("marble", forKey: "chairSkin")
+            #expect(SillitaSettings(defaults: defaults).chairSkin == .classic)
             defaults.set("gigante", forKey: "chairSize")
             #expect(SillitaSettings(defaults: defaults).chairSize == .medium)
             defaults.set("sepia", forKey: "appearance")

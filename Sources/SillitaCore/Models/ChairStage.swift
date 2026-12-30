@@ -19,8 +19,17 @@ public enum ChairStage: String, CaseIterable, Sendable {
         }
     }
 
-    /// Name of the illustration for this stage.
-    public var assetName: String { "chair_\(rawValue)" }
+    /// Name of the ``ChairSkin/classic`` illustration for this stage.
+    public var assetName: String { assetName(for: .classic) }
+
+    /// Name of the illustration for this stage in `skin`.
+    public func assetName(for skin: ChairSkin) -> String {
+        switch skin {
+        case .classic: "chair_\(rawValue)"
+        case .pixel: "chair_pixel_\(rawValue)"
+        case .clay: "chair_clay_\(rawValue)"
+        }
+    }
 
     /// Status line in ``ResolvedLanguage/current``.
     public var statusSubtitle: String { statusSubtitle(for: .current) }

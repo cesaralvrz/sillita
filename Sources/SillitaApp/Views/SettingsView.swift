@@ -48,6 +48,7 @@ struct SettingsView: View {
                 }
 
                 SettingsSection(state.text("Chair on the desktop", "Silla en el escritorio")) {
+                    ChairSkinPicker(selection: $settings.chairSkin)
                     SettingsRow(state.text("Size", "Tamaño")) {
                         Picker(state.text("Size", "Tamaño"), selection: $settings.chairSize) {
                             ForEach(ChairSize.allCases) { Text($0.displayName(for: state.language)).tag($0) }
@@ -104,6 +105,79 @@ struct SettingsView: View {
             .padding(.horizontal, SillitaTheme.gutter)
             .padding(.top, 6)
             .padding(.bottom, 24)
+        }
+    }
+}
+
+/// One card per chair skin, each with a preview of the chair.
+private struct ChairSkinPicker: View {
+    @Environment(AppState.self) private var state
+    @Binding var selection: ChairSkin
+
+    var body: some View {
+        let title = state.text("Visual style", "Estilo")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).accessibilityHidden(true)
+            HStack(spacing: 10) {
+                ForEach(ChairSkin.allCases) { skin in
+                    Button { selection = skin } label: {
+                        VStack(spacing: 6) {
+                            ChairImage(stage: .medium, skin: skin)
+                                .frame(width: 58, height: 58)
+                                .accessibilityHidden(true)
+                            Text(skin.displayName(for: state.language))
+                                .font(.system(size: 12, weight: .medium))
+                        }
+                    }
+                    .buttonStyle(ChairSkinCardStyle(isSelected: skin == selection))
+                    .accessibilityAddTraits(skin == selection ? .isSelected : [])
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+        }
+    }
+}
+
+private struct ChairSkinCardStyle: ButtonStyle {
+    let isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        CardBody(configuration: configuration, isSelected: isSelected)
+    }
+
+    private struct CardBody: View {
+        let configuration: ButtonStyleConfiguration
+        let isSelected: Bool
+        @State private var isHovered = false
+
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: 11)
+            configuration.label
+                .foregroundStyle(isSelected ? SillitaTheme.ink : SillitaTheme.secondaryInk)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                .background(isSelected ? SillitaTheme.rowSelection : .clear, in: shape)
+                .background(isHovered ? SillitaTheme.secondaryFillHover : SillitaTheme.surface, in: shape)
+                .overlay {
+                    shape.strokeBorder(
+                        isSelected ? SillitaTheme.accent : SillitaTheme.buttonBorder,
+                        lineWidth: isSelected ? 2 : 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 14))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(SillitaTheme.background, SillitaTheme.accent)
+                            .padding(6)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .contentShape([.interaction, .focusEffect], shape)
+                .onHover { isHovered = $0 }
+                .animation(.easeOut(duration: 0.15), value: isSelected)
         }
     }
 }
